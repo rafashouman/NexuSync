@@ -4,7 +4,7 @@ import { appCatalog } from "@/data/appCatalog";
 import { segments } from "@/data/segments";
 
 /** Pages that sell: priority follows the agency's pillar order (online presence first). */
-const servicePaths = ["/seo-para-negocios-locais", "/criacao-de-sites", "/lojas-virtuais", "/design", "/redes-sociais", "/marketing", "/apps"];
+const servicePaths = ["/seo-para-negocios-locais", "/criacao-de-sites", "/lojas-virtuais", "/vitrine-18", "/design", "/redes-sociais", "/marketing", "/apps"];
 const segmentPaths = segments.map((segment) => `/sites-para/${segment.slug}`);
 
 /** Template demos use fictional brands: they stay out of the sitemap so search focuses on the pages that sell.

@@ -98,3 +98,23 @@ export const sitePlans = [
       "Olá! Quero avaliar o plano Pulse para desenvolver meu e-commerce ou projeto web.",
   },
 ];
+
+/**
+ * Vitrine 18: catálogo de entrada (até 18 produtos, pedido pelo WhatsApp).
+ * Valores de lançamento definidos na ficha do produto (Produtos/vitrine-18/ficha.md, 28/11/2026).
+ * O degrau seguinte é o Catálogo Completo, que parte do plano Go acima.
+ */
+export const vitrine18 = {
+  name: "Vitrine 18",
+  price: "180,00",
+  maxProducts: 18,
+  maxOptions: 3,
+  hostingMonths: 6,
+  deliveryDays: 2,
+  keepMonthly: "19,00",
+  /** Renovação anual do .com.br, paga pelo cliente direto no registro.br. */
+  domainRenewal: "40,00",
+  completeMaxProducts: 80,
+  completeHostingMonths: 12,
+  waMessage: "Oi, vim pela página da Vitrine 18 e quero a vitrine para a minha loja. Eu vendo: ",
+};
