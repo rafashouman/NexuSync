@@ -24,6 +24,7 @@ export const AGENCY_PATHS: readonly string[] = [
   "/seo-para-negocios-locais",
   "/templates",
   "/visionsync",
+  "/vitrine-18",
 ];
 
 const isUnder = (pathname: string, base: string) =>
