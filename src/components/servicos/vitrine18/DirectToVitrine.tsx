@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { money, orderMessage, PRODUCTS, STORE } from "@/components/vitrine/data";
-import { ProductArt } from "@/components/vitrine/ProductArt";
+import { Photo } from "@/components/vitrine/Photo";
 import { directMessages } from "./content";
 import v from "./vitrine18.module.css";
 
@@ -72,7 +72,7 @@ export function DirectToVitrine() {
               <ul>
                 {PRODUCTS.map((p, i) => (
                   <li key={p.id} style={{ "--i": i } as React.CSSProperties}>
-                    <ProductArt kind={p.kind} color={p.colors[0].hex} />
+                    <span className={v.miniPhoto}><Photo id={p.photo} alt="" sizes="80px" ratio="1:1" className={v.miniImg} /></span>
                     <b>{money(p.price).replace(",00", "")}</b>
                   </li>
                 ))}

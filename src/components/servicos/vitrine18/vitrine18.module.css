@@ -78,15 +78,16 @@
   display: grid;
   justify-items: center;
   gap: 2px;
-  padding: 6px 2px 5px;
-  border-radius: 8px 8px 3px 3px;
+  padding: 3px 3px 4px;
+  border-radius: 7px 7px 3px 3px;
   border: 1px solid rgba(233, 184, 114, 0.2);
   background:
     radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255, 214, 150, calc(0.5 * min(1, max(0, (var(--p, 1) - 0.42 - var(--i) * 0.018) * 25)))), transparent 75%),
     #2a1c17;
   filter: brightness(calc(0.45 + 0.55 * min(1, max(0, (var(--p, 1) - 0.42 - var(--i) * 0.018) * 25))));
 }
-.mini li svg { width: 72%; height: auto; aspect-ratio: 1; }
+.miniPhoto { position: relative; display: block; width: 100%; aspect-ratio: 1; overflow: hidden; border-radius: 5px; }
+.miniImg { object-fit: cover; }
 .mini li b { font: 600 9px/1.1 var(--body); color: #f3e7d6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 
 .tap {

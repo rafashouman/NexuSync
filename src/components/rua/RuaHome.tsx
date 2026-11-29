@@ -64,7 +64,7 @@ export default function RuaHome() {
               Seu negócio é único. <span id="rua-hl" className={s.hl} data-lit="false">Seu site também deveria ser.</span>
             </h1>
             <p className={s.sub}>
-              A NexuSync cria sites, landing pages, hotsites e catálogos digitais sob medida, com interações que fazem o cliente explorar o que você oferece. Leves até no celular e com SEO desde a base. Planos a partir de R$ {go.price}.
+              A NexuSync cria sites, landing pages, hotsites e catálogos digitais sob medida, com interações que fazem o cliente explorar o que você oferece. Leves até no celular e com SEO otimizado. {/* Planos a partir de R$ {go.price}. */}
             </p>
             <ul className={s.bul}>
               <li><span>Sem site, quem ouve falar de você <strong>não tem onde conhecer o seu trabalho.</strong></span></li>

@@ -4,7 +4,7 @@ import { ArrowIcon } from "@/components/rua/icons";
 import { RuaText } from "@/components/rua/RuaText";
 import r from "@/components/rua/rua.module.css";
 import { pitangaSerif } from "@/components/vitrine/fonts";
-import { VitrineDemo } from "@/components/vitrine/VitrineDemo";
+import { PitangaStore } from "@/components/vitrine/PitangaStore";
 import { Cta } from "../parts";
 import {
   attempts, demoHref, designStarter, details, faqs, ladder, objections, offer, orderHref, receive, steps, thoughts, type Feeling,
@@ -52,7 +52,7 @@ export default function Vitrine18Page() {
           </div>
           <div className={v.demoPhone}>
             <div className={v.demoScreen}>
-              <VitrineDemo compact />
+              <PitangaStore compact />
             </div>
           </div>
         </div>

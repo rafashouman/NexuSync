@@ -46,6 +46,7 @@ export const attempts = [
 
 export const receive = [
   `Página-vitrine com até ${vitrine18.maxProducts} produtos (foto, nome, preço e até ${vitrine18.maxOptions} opções, como cor ou tamanho)`,
+  "Página própria para cada produto, com link para mandar no direct",
   `Ajuda para escolher quais são os ${vitrine18.maxProducts}`,
   "Botão “Pedir no WhatsApp” com a mensagem pronta",
   "Modo dono para trocar preço e foto e marcar esgotado pelo celular",
@@ -60,6 +61,7 @@ export const details = [
   { lead: "A mensagem chega com produto, cor e tamanho escritos,", text: "sem você perguntar “qual delas?”.", item: "Botão de pedido" },
   { lead: "Tamanho P, M e G ou três cores:", text: "a cliente escolhe antes de chamar.", item: "Opções de cada produto" },
   { lead: "O endereço fica registrado no seu nome.", text: "Se um dia você sair da NexuSync, ele continua seu.", item: "Endereço .com.br" },
+  { lead: "Perguntaram da bolsa caramelo? Mande o link dela:", text: "foto, preço, medidas e cores numa página só daquela peça.", item: "Página de cada produto" },
   { lead: "A cliente abre direto no navegador do celular,", text: "sem baixar aplicativo nem criar conta.", item: "Página-vitrine" },
   { lead: "Mostrar 200 peças cansa quem olha.", text: `Os ${vitrine18.maxProducts} que mais vendem levam a cliente direto ao que ela queria.`, item: `Escolha dos ${vitrine18.maxProducts}` },
   { lead: `${capitalize(numberWord(vitrine18.hostingMonths))} meses sem pagar nada`, text: "para a vitrine ficar no ar.", item: "Hospedagem" },
@@ -85,7 +87,7 @@ export const objections = [
 ] as const;
 
 export const ladder = [
-  { name: "Catálogo Completo", price: go.price, from: true, text: `Sacola com vários itens, categorias e busca, página de cada produto, preço de/por e parcelado. Se subir até o mês ${vitrine18.hostingMonths}, os R$ ${vitrine18.price} da vitrine viram crédito.` },
+  { name: "Catálogo Completo", price: go.price, from: true, text: `Sacola com vários itens, categorias e busca, preço de/por e parcelado. Se subir até o mês ${vitrine18.hostingMonths}, os R$ ${vitrine18.price} da vitrine viram crédito.` },
   { name: presence.name, price: presence.price, from: false, text: "Várias páginas, catálogo completo e a história da loja." },
   { name: pulse.name, price: pulse.price, from: false, text: "Loja com pagamento online e frete." },
 ] as const;
