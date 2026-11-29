@@ -1,12 +1,14 @@
 import { marketingPlans } from "@/data/marketingPlans";
 
 export const HOME_QUOTE_INTERESTS = [
+  { id: "catalogo-online", label: "Catálogo online" },
+  { id: "cardapio-online", label: "Cardápio online" },
+  { id: "loja-virtual", label: "Loja virtual" },
   { id: "landing-page", label: "Landing page" },
   { id: "hotsite", label: "Hotsite" },
   { id: "institucional", label: "Site institucional" },
   { id: "aplicacao-web", label: "Aplicação web" },
   { id: "midias-digitais", label: "Pacote de mídias digitais" },
-  { id: "loja-virtual", label: "Loja virtual ou catálogo digital" },
   { id: "automacoes", label: "Sistemas web ou automações" },
   { id: "design", label: "Identidade visual ou design" },
   { id: "nao-sei", label: "Preciso de orientação" },

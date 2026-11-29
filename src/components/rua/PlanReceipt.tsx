@@ -3,63 +3,59 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowIcon } from "./icons";
-import { planOptions, proposalHref } from "./content";
+import { proposalHref } from "./content";
 import s from "./rua.module.css";
 
-/** Plan simulator: pick Go, Presence or Pulse and the receipt reprints with that plan's real items. */
+const solutions = [
+  { name: "Catálogo", interest: "catalogo-online", idealFor: "Lojas e ferragens", goal: "Receber orçamentos", items: ["Produtos e categorias", "Fotos e informações", "Lista de orçamento", "Contato pelo WhatsApp"], href: "/templates/ferragem-total" },
+  { name: "Cardápio", interest: "cardapio-online", idealFor: "Lancherias e delivery", goal: "Receber pedidos", items: ["Cardápio com fotos", "Categorias e adicionais", "Montagem do pedido", "Envio pelo WhatsApp"], href: "/templates/cardapio-lancheria" },
+  { name: "Loja virtual", interest: "loja-virtual", idealFor: "Venda pela internet", goal: "Vender online", items: ["Vitrine com sua marca", "Categorias e produtos", "Carrinho e checkout", "Pagamento e entrega conforme escopo"], href: "/lojas-virtuais" },
+] as const;
+
 export function PlanReceipt() {
-  const [active, setActive] = useState(1);
-  const plan = planOptions[active];
+  const [active, setActive] = useState(0);
+  const solution = solutions[active];
 
   return (
     <>
-      <div className={s.planTabs} role="group" aria-label="Escolha um plano para simular">
-        {planOptions.map((option, i) => (
+      <div className={s.planTabs} role="group" aria-label="Escolha uma solução">
+        {solutions.map((option, i) => (
           <button key={option.name} type="button" aria-pressed={i === active}
             className={s.planTab} onClick={() => setActive(i)}>
-            <span className={s.planTabName}>{option.name}{option.badge && <small>{option.badge}</small>}</span>
-            <b>{option.consult ? "Consulte" : `R$ ${option.price}`}</b>
+            <span className={s.planTabName}>{option.name}</span>
+            <b>{option.goal}</b>
             <span className={s.planTabFor}>{option.idealFor}</span>
           </button>
         ))}
       </div>
-
       <div className={s.rcwrap}>
         <div className={s.receipt} id="rua-receipt" aria-live="polite">
           <div className={s.rcHead}>
-            <b>NEXUSYNC · RECIBO</b>
-            <span>Plano {plan.name}{plan.badge ? ` · ${plan.badge.toLowerCase()}` : ""}</span>
-            <span>{plan.deliveryTime}</span>
+            <b>NEXUSYNC · SUA VITRINE</b>
+            <span>{solution.name}</span>
+            <span>{solution.idealFor}</span>
           </div>
-          <ol className={s.rcItems} key={plan.name}>
-            {plan.items.map((item, i) => (
+          <ol className={s.rcItems} key={solution.name}>
+            {solution.items.map((item, i) => (
               <li key={item} className={s.rcLine} data-rua-line="" data-ink="false" style={{ "--i": i } as React.CSSProperties}>
-                <span className={s.t}>{item}</span><span className={s.dots} /><span className={s.v}>{plan.consult ? "no escopo" : "incluso"}</span>
+                <span className={s.t}>{item}</span><span className={s.dots} /><span className={s.v}>no escopo</span>
               </li>
             ))}
           </ol>
           <div className={s.rcTot}>
-            {plan.consult ? (
-              <div className={s.pay}><span>Seu investimento</span><span>Consulte</span></div>
-            ) : (
-              <>
-                {plan.originalPrice && <div className={s.was}><span>De</span><s>R$ {plan.originalPrice}</s></div>}
-                <div className={s.pay}><span>Seu investimento</span><span>R$ {plan.price}</span></div>
-              </>
-            )}
+            <div className={s.pay}><span>Investimento</span><span>Sob proposta</span></div>
           </div>
-          <p className={s.rcNote}>{plan.consult ? "Valor e prazo definidos depois da análise do projeto." : "Registro de domínio e hospedagem são orçados à parte."}</p>
+          <p className={s.rcNote}>Recursos, implantação e manutenção definidos na proposta.</p>
           <div className={s.barcode} aria-hidden="true" />
-          <p className={s.rcFoot}>obrigado por chegar até aqui.</p>
+          <p className={s.rcFoot}>sua marca. seu espaço. seu negócio.</p>
         </div>
       </div>
-
       <div className={s.ctas}>
-        <Link className={`${s.btn} ${s.btnAmber}`} href={proposalHref("sites", plan.interest)}>
-          <span>{plan.consult ? `Consultar o ${plan.name}` : `Quero o ${plan.name}`}</span>
+        <Link className={`${s.btn} ${s.btnAmber}`} href={proposalHref("sites", solution.interest)}>
+          <span>Quero essa solução</span>
           <em aria-hidden="true"><ArrowIcon /></em>
         </Link>
-        <Link href="/criacao-de-sites" className={s.floorLink}>Comparar os planos →</Link>
+        <Link href={solution.href} className={s.floorLink}>Conhecer a solução →</Link>
       </div>
     </>
   );

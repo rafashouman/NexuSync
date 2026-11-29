@@ -506,6 +506,13 @@
   .tag { font-size: 10px; }
 }
 
+/* As soluções têm descrições maiores que os antigos preços dos planos. */
+@media (max-width: 560px) {
+  .planTabs { grid-template-columns: minmax(0, 1fr); }
+  .planTab { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: center; }
+  .planTab b { text-align: right; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .mq,
   .dropPanel,

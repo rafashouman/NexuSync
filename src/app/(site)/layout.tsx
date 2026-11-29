@@ -6,15 +6,15 @@ import { DemoFrame } from "@/components/ui/DemoFrame";
 
 
 export const metadata: Metadata = {
-  title: "NexuSync | Sites, Design e Presença Online",
-  description: "Sites marcantes com SEO orgânico, design com motion graphics, gestão de redes sociais e, por último, tráfego pago. Soluções digitais para pequenos negócios.",
+  title: "NexuSync | Catálogos, Cardápios e Lojas Virtuais",
+  description: "Catálogo, cardápio e loja virtual com sua marca e tecnologia própria. Soluções para pequenos comércios, com design e divulgação para apoiar suas vendas.",
   openGraph: {
     type: "website",
     locale: "pt_BR",
     siteName: "NexuSync",
-    title: "NexuSync | Sites e soluções digitais para empresas",
+    title: "NexuSync | Tecnologia para o comércio",
     description:
-      "Criação de sites, aplicativos, design e marketing para empresas que querem apresentar melhor seus serviços e facilitar o contato.",
+      "Catálogos, cardápios e lojas virtuais para facilitar a escolha, os pedidos e os orçamentos dos seus clientes.",
     images: [
       {
         url: "/images/og-nexusync.jpg",
@@ -26,9 +26,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "NexuSync | Sites e soluções digitais para empresas",
+    title: "NexuSync | Tecnologia para o comércio",
     description:
-      "Criação de sites, aplicativos, design e marketing para empresas que querem apresentar melhor seus serviços e facilitar o contato.",
+      "Catálogos, cardápios e lojas virtuais para facilitar a escolha, os pedidos e os orçamentos dos seus clientes.",
     images: ["/images/og-nexusync.jpg"],
   },
 };
@@ -43,9 +43,9 @@ const structuredData = {
       url: "https://nexusync.online/",
       logo: "https://nexusync.online/images/logo-text.png",
       email: "contato@nexusync.online",
-      description: "Agência digital que cria sites marcantes com SEO orgânico, design com motion graphics, gestão de redes sociais e tráfego pago para negócios locais.",
+      description: "A NexuSync coloca o catálogo, o cardápio ou a loja do pequeno negócio online com sistema próprio. Design, conteúdo e divulgação complementam a solução.",
       areaServed: { "@type": "Country", name: "Brasil" },
-      knowsAbout: ["Criação de sites", "SEO orgânico", "Motion graphics", "Gestão de redes sociais", "Tráfego pago"],
+      knowsAbout: ["Catálogo online", "Cardápio online", "Loja virtual", "Design", "Divulgação para pequenos comércios"],
       sameAs: ["https://www.instagram.com/nexusync_company/"],
       contactPoint: {
         "@type": "ContactPoint",

@@ -6,25 +6,27 @@ import { PULSE_EVENT } from "./events";
 import { SearchIcon } from "./icons";
 import s from "./rua.module.css";
 
-const CHIPS = ["hamburgueria", "loja de roupas", "dentista", "barbearia"] as const;
-const CYCLE: HomeSearchCategory[] = ["hamburgueria", "dentista", "loja de roupas", "advogado", "pet shop", "barbearia"];
+const CHIPS = ["hamburgueria", "loja de roupas", "pizzaria", "ferragem"] as const;
+const CYCLE = CHIPS;
 
 /** O que o site do concorrente (um site como os que a NexuSync faz) mostra em cada ramo e qual demonstração o botão abre. */
 const DEMO_BY_CATEGORY: Record<string, { features: string; href: string }> = {
-  hamburgueria: { features: "Cardápio com fotos · pedido pelo WhatsApp · abre rápido no celular", href: "/templates/cardapio" },
-  "loja de roupas": { features: "Coleção por categoria · pedido pelo WhatsApp · abre rápido no celular", href: "/templates/streetwear" },
+  hamburgueria: { features: "Cardápio com fotos · pedido pelo WhatsApp · abre rápido no celular", href: "/templates/cardapio-lancheria" },
+  "loja de roupas": { features: "Coleção por categoria · pedido pelo WhatsApp · abre rápido no celular", href: "/templates/vitrine-pitanga" },
+  pizzaria: { features: "Cardápio com fotos · adicionais · pedido direto", href: "/templates/cardapio-lancheria" },
+  ferragem: { features: "Catálogo por categoria · lista de orçamento · WhatsApp", href: "/templates/ferragem-total" },
 };
-const DEFAULT_DEMO = { features: "Serviços explicados · agenda pelo WhatsApp · abre rápido no celular", href: "/templates" };
+const DEFAULT_DEMO = { features: "Produtos organizados · contato direto · vitrine no celular", href: "/templates" };
 /** Como o negócio do visitante aparece: alterna a cada busca. */
 const YOU_STATES = [
-  "Sem site · só um perfil no Instagram",
-  "Site lento · ainda carregando…",
-  "Site antigo · informações desatualizadas",
+  "Sem vitrine online · produtos difíceis de encontrar",
+  "Preços por mensagem · cliente esperando…",
+  "Fotos avulsas · informações desatualizadas",
 ] as const;
 const demoOf = (q: string) => DEMO_BY_CATEGORY[q.trim().toLowerCase()] ?? DEFAULT_DEMO;
 const categoryOf = (q: string): HomeSearchCategory => {
   const normalized = q.trim().toLowerCase();
-  return (CYCLE as string[]).includes(normalized) ? (normalized as HomeSearchCategory) : "outro";
+  return (CYCLE as readonly string[]).includes(normalized) ? (normalized as HomeSearchCategory) : "outro";
 };
 
 const cap = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
