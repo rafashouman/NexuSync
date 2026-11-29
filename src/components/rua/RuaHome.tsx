@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { AttemptCards } from "./AttemptCards";
 import { ruaFonts } from "./fonts";
-import { contactWhatsApp, EMAIL, faqs, go, phases, pillars, presenceWhatsApp, proposalHref, WA_DISPLAY } from "./content";
+import { contactWhatsApp, EMAIL, faqs, phases, pillars, proposalHref, WA_DISPLAY } from "./content";
 import { ArrowIcon } from "./icons";
 import { PlanReceipt } from "./PlanReceipt";
 import { RuaEffects } from "./RuaEffects";
@@ -14,7 +14,7 @@ import { VideoModal } from "./VideoModal";
 import s from "./rua.module.css";
 
 
-const MARQUEE = ["Sites sob medida", "Landing pages", "Hotsites interativos", "Catálogos digitais", "Gamificação", "SEO desde a base"];
+const MARQUEE = ["Catálogo online", "Cardápio online", "Loja virtual", "Pedidos diretos", "Gestão comercial", "Sua marca online"];
 
 function ProposalButton({ source, children, small }: { source: "header" | "hero" | "sites"; children: React.ReactNode; small?: boolean }) {
   return (
@@ -25,10 +25,10 @@ function ProposalButton({ source, children, small }: { source: "header" | "hero"
   );
 }
 
-function WhatsAppButton({ href = presenceWhatsApp }: { href?: string }) {
+function WhatsAppButton({ href = contactWhatsApp }: { href?: string }) {
   return (
     <a className={`${s.btn} ${s.btnLine}`} href={href} target="_blank" rel="noopener noreferrer"
-      data-analytics-section="sites" data-analytics-interest="institucional">
+      data-analytics-section="sites" data-analytics-interest="loja-virtual">
       <span>Falar no WhatsApp</span>
       <em aria-hidden="true"><ArrowIcon /></em>
     </a>
@@ -59,20 +59,20 @@ export default function RuaHome() {
       <section className={`${s.hero} ${s.grab}`} id="top" data-key="0" data-rua-grab="">
         <div className={`${s.wrap} ${s.pad}`}>
           <div className={s.heroCopy}>
-            <p className={s.eyebrow}>NexuSync · sites sob medida e interativos</p>
+            <p className={s.eyebrow}>NexuSync · tecnologia para o comércio</p>
             <h1>
-              Seu negócio é único. <span id="rua-hl" className={s.hl} data-lit="false">Seu site também deveria ser.</span>
+              Sua loja tem endereço. <span id="rua-hl" className={s.hl} data-lit="false">Agora, tenha presença.</span>
             </h1>
             <p className={s.sub}>
-              A NexuSync cria sites, landing pages, hotsites e catálogos digitais sob medida, com interações que fazem o cliente explorar o que você oferece. Leves até no celular e com SEO otimizado. {/* Planos a partir de R$ {go.price}. */}
+              Coloque seu catálogo, cardápio ou loja online com sua marca e tecnologia própria. Facilite os pedidos e leve mais clientes até seus produtos.
             </p>
             <ul className={s.bul}>
-              <li><span>Sem site, quem ouve falar de você <strong>não tem onde conhecer o seu trabalho.</strong></span></li>
-              <li><span>Site lento ou desatualizado <strong>faz o cliente desistir antes de chamar você.</strong></span></li>
-              <li><span>Proposta com <strong>preço, prazo e tudo o que está incluso</strong> antes de você decidir.</span></li>
+              <li><span><strong>Catálogo online:</strong> seus produtos e orçamentos pelo WhatsApp.</span></li>
+              <li><span><strong>Cardápio online:</strong> menos perguntas, pedidos mais organizados.</span></li>
+              <li><span><strong>Loja virtual:</strong> uma vitrine com sua marca, carrinho e compra online.</span></li>
             </ul>
             <div className={s.ctas}>
-              <ProposalButton source="hero">Pedir minha proposta</ProposalButton>
+              <ProposalButton source="hero">Quero meu negócio online</ProposalButton>
               <VideoModal />
             </div>
             <Link href="/templates" className={s.floorLink}>ou experimente uma demonstração →</Link>
@@ -93,30 +93,30 @@ export default function RuaHome() {
       {/* 02 dor */}
       <section className={s.sec} id="dor" data-key="1">
         <div className={`${s.wrap} ${s.pad}`}>
-          <h2 className={s.scenesTitle} data-rua-type="">Talvez você já tenha vivido <span className={s.hi} data-hi="">uma destas situações.</span></h2>
+          <h2 className={s.scenesTitle} data-rua-type="">Seu negócio está aberto. <span className={s.hi} data-hi="">Sua vitrine está acesa?</span></h2>
           <div className={s.beat} data-rua-play="">
-            <h3 data-rua-type="">Um cliente indicou você. Quando a pessoa foi conhecer seu trabalho, <span className={s.hi} data-hi="">não tinha nada para ver.</span></h3>
+            <h3 data-rua-type="">O cliente procurou sua loja. <span className={s.hi} data-hi="">Não encontrou seus produtos.</span></h3>
             <p className={s.beatN}>1 de 3</p>
             <div className={`${s.mock} ${s.mBrowser}`} role="img" aria-label="Navegador aberto em sua-empresa.com.br mostrando só uma página em construção">
               <div className={s.mUrl}><i /><i /><i /><span>sua-empresa.com.br</span></div>
               <div className={s.mLoad} />
               <div className={s.mEmpty}><b>Página em construção</b><span>volte em breve</span></div>
-              <p className={s.mFoot}>A pessoa fechou e foi falar com outro.</p>
+              <p className={s.mFoot}>Sem encontrar os produtos, o cliente saiu.</p>
             </div>
           </div>
           <div className={s.beat} data-rua-play="">
-            <h3 data-rua-type="">Seu Instagram é bonito. Mas o cliente ainda precisa <span className={s.hi} data-hi="">perguntar tudo por mensagem.</span></h3>
+            <h3 data-rua-type="">O cliente quer comprar. Mas precisa <span className={s.hi} data-hi="">perguntar tudo por mensagem.</span></h3>
             <p className={s.beatN}>2 de 3</p>
             <div className={`${s.mock} ${s.mChat}`} role="img" aria-label="Três mensagens de clientes perguntando preço, horário e catálogo">
               <span className={s.mMsg}>Qual o preço?</span>
-              <span className={s.mMsg}>Vocês abrem sábado?</span>
+              <span className={s.mMsg}>Tem pronta entrega?</span>
               <span className={s.mMsg}>Tem catálogo?</span>
               <span className={s.mTyping}><i /><i /><i /></span>
               <p className={s.mFoot}>…e as mesmas perguntas, todo dia.</p>
             </div>
           </div>
           <div className={s.beat} data-rua-play="">
-            <h3 data-rua-type="">Você tentou fazer o site sozinho. <span className={s.hi} data-hi="">Ficou pela metade.</span></h3>
+            <h3 data-rua-type="">Você vende o dia inteiro. <span className={s.hi} data-hi="">Quando sobra tempo para a vitrine?</span></h3>
             <p className={s.beatN}>3 de 3</p>
             <div className={`${s.mock} ${s.mProg}`} role="img" aria-label="Seu site 30% pronto: modelo escolhido; textos, fotos e publicação pendentes">
               <div className={s.mProgHead}><span>Seu site</span><span><span data-rua-count="30">30</span>% pronto</span></div>
@@ -128,7 +128,7 @@ export default function RuaHome() {
                 <li>Publicar</li>
               </ul>
             </div>
-            <p className={s.closing} data-rua-type="">Não falta esforço. <span>Falta um site à altura do seu trabalho.</span></p>
+            <p className={s.closing} data-rua-type="">Não falta esforço. <span>Falta uma vitrine que trabalhe com você.</span></p>
           </div>
         </div>
       </section>
@@ -137,13 +137,13 @@ export default function RuaHome() {
       <section className={s.sec} id="tentativas" data-key="2">
         <div className={`${s.wrap} ${s.pad}`}>
           <div className={s.col}>
-            <p className={s.eyebrow}>O que você já tentou</p>
-            <h2 data-rua-type="">Você já tentou de tudo. Cada solução resolve <span className={s.hi} data-hi="">só um pedaço.</span></h2>
-            <p className={s.lead} data-rua-words="">Instagram, WhatsApp, cartão, perfil no Google: todos ajudam. Mas nenhum mostra tudo o que seu negócio faz, num lugar só.</p>
+            <p className={s.eyebrow}>Seu negócio em vários canais</p>
+            <h2 data-rua-type="">Cada canal ajuda. Mas onde <span className={s.hi} data-hi="">o cliente escolhe o que comprar?</span></h2>
+            <p className={s.lead} data-rua-words="">Instagram, WhatsApp e Google aproximam clientes. Sua vitrine reúne produtos, preços e pedidos.</p>
             <p className={`${s.eyebrow} ${s.caption}`}>Toque ou passe o mouse em cada um</p>
           </div>
           <AttemptCards />
-          <p className={s.triesFoot} data-rua-words="">Você não precisa abandonar nenhum deles. Precisa de um lugar que junte tudo e faça o visitante querer ficar: o seu site.</p>
+          <p className={s.triesFoot} data-rua-words="">Continue usando seus canais. Dê a todos eles um destino: sua própria vitrine.</p>
         </div>
       </section>
 
@@ -151,9 +151,9 @@ export default function RuaHome() {
       <section className={`${s.sec} ${s.now}`} id="agora" data-key="3">
         <div className={`${s.wrap} ${s.pad}`}>
           <h2>Você está nesta página há <span className={s.timer} id="rua-timer">0:00</span>.</h2>
-          <p className={s.lead} data-rua-words="">Ninguém pediu para você ficar. Foi a curiosidade. É isso que o seu cliente deveria sentir no seu site.</p>
+          <p className={s.lead} data-rua-words="">Uma boa experiência desperta curiosidade. No seu comércio, ela precisa também facilitar a escolha e o pedido.</p>
           <div className={s.ctas}>
-            <ProposalButton source="sites">Quero um site assim</ProposalButton>
+            <ProposalButton source="sites">Quero minha vitrine online</ProposalButton>
             <WhatsAppButton />
           </div>
         </div>
@@ -167,8 +167,8 @@ export default function RuaHome() {
               <div className={s.col}>
                 <p className={s.eyebrow}>Como funciona</p>
                 <h2 data-rua-type="">Ninguém compra uma furadeira porque quer <span className={s.hi} data-hi="">uma furadeira.</span></h2>
-                <p className={s.lead} data-rua-words="">Compra porque quer o furo na parede. E quer o furo porque quer o quadro pendurado. Com site é igual: você não precisa de páginas e botões. Precisa que as pessoas entendam o seu valor e chamem você. Por isso a gente começa pelo objetivo e só depois vai para a tela.</p>
-                <p className={s.chain} id="rua-chain"><span>site novo</span>→<span>cliente entra</span>→<span>entende o que você faz</span>→<span>chama você</span></p>
+                <p className={s.lead} data-rua-words="">Compra pelo que consegue fazer com ela. Com sua vitrine é igual: você não precisa de páginas e botões por si só. Precisa facilitar a escolha e receber pedidos.</p>
+                <p className={s.chain} id="rua-chain"><span>vitrine online</span>→<span>cliente entra</span>→<span>escolhe produtos</span>→<span>faz o pedido</span></p>
               </div>
               <svg id="rua-drill" viewBox="0 0 560 320" role="img" aria-label="Uma furadeira faz um furo na parede, e um quadro com um telefone tocando é pendurado nele">
                 <rect x="380" y="0" width="180" height="320" fill="#0C1428" />
@@ -203,7 +203,7 @@ export default function RuaHome() {
           <div className={s.stick}>
             <div className={`${s.wrap} ${s.pad}`}>
               <div className={s.mpanel}>
-                <p className={s.mname} data-rua-type="">Como criamos o seu site</p>
+                <p className={s.mname} data-rua-type="">Como colocamos seu comércio online</p>
                 <p className={s.day}><span>Etapa <span id="rua-step">1</span></span><small>/ 4</small></p>
                 <div className={s.segs} id="rua-segs" aria-hidden="true">{phases.map(([title], i) => <i key={title} data-on={String(i === 0)} />)}</div>
                 <ol className={s.phases} id="rua-phases">
@@ -225,24 +225,24 @@ export default function RuaHome() {
         <div className={`${s.wrap} ${s.pad}`}>
           <div className={s.center}>
             <p className={s.eyebrow}>Antes de pedir sua proposta</p>
-            <h2 data-rua-type="">Pra quem é. E <span className={s.hi} data-hi="">o que você recebe.</span></h2>
+            <h2 data-rua-type="">Feito para quem <span className={s.hi} data-hi="">vive do comércio.</span></h2>
             <div className={s.who}>
               <div className={s.yes}>
                 <h3>É pra você se</h3>
                 <ul data-rua-stagger="">
-                  <li><span>você ainda não tem site e depende do Instagram ou do WhatsApp;</span></li>
-                  <li><span>seu site está lento, antigo ou não mostra o que você faz hoje;</span></li>
-                  <li><span>você quer um site com a cara da sua marca;</span></li>
-                  <li><span>você tem produtos ou serviços que merecem ser vistos com calma.</span></li>
+                  <li><span>você tem uma loja de bairro, ferragem ou comércio de produtos;</span></li>
+                  <li><span>você trabalha com lancheria, pizzaria ou delivery;</span></li>
+                  <li><span>você quer vender pela internet com sua própria marca;</span></li>
+                  <li><span>você quer facilitar a escolha e os pedidos dos seus clientes.</span></li>
                 </ul>
               </div>
               <div className={s.get}>
                 <h3>O que você recebe</h3>
                 <ul data-rua-stagger="">
                   <li><span>preço, prazo e escopo antes de começar;</span></li>
-                  <li><span>um site que abre rápido até em celular simples;</span></li>
+                  <li><span>uma vitrine adaptada ao celular e à sua marca;</span></li>
                   <li><span>ajustes previstos na proposta;</span></li>
-                  <li><span>orientação para atualizar depois.</span></li>
+                  <li><span>orientação para cuidar dos seus produtos e pedidos.</span></li>
                 </ul>
               </div>
             </div>
@@ -255,9 +255,9 @@ export default function RuaHome() {
         <div className={`${s.wrap} ${s.pad}`}>
           <div className={s.deliver}>
             <div>
-              <p className={s.eyebrow}>Simule seu investimento</p>
-              <h2 data-rua-type="">Escolha um plano e veja <span className={s.hi} data-hi="">o que vem incluso.</span></h2>
-              <p className={s.lead} data-rua-words="">Preço, prazo e o que está incluso, antes de você decidir. Hotsites interativos e gamificação têm proposta sob medida.</p>
+              <p className={s.eyebrow}>Escolha sua solução</p>
+              <h2 data-rua-type="">Negócios diferentes. <span className={s.hi} data-hi="">A mesma direção.</span></h2>
+              <p className={s.lead} data-rua-words="">Escolha como seus clientes vão comprar. Conheça as possibilidades e experimente antes de pedir uma proposta.</p>
             </div>
             <PlanReceipt />
           </div>
@@ -268,9 +268,9 @@ export default function RuaHome() {
       <section className={s.sec} id="pilares" data-key="7">
         <div className={`${s.wrap} ${s.pad}`}>
           <div className={s.center}>
-            <p className={s.eyebrow}>Os pilares da NexuSync</p>
-            <h2 data-rua-type="">O que <span className={s.hi} data-hi="">todo site</span> da NexuSync tem.</h2>
-            <p className={s.lead} data-rua-words="">Quatro cuidados, do primeiro rascunho à publicação.</p>
+            <p className={s.eyebrow}>Além da vitrine</p>
+            <h2 data-rua-type="">Acender a vitrine <span className={s.hi} data-hi="">é só o começo.</span></h2>
+            <p className={s.lead} data-rua-words="">Tecnologia, gestão e ferramentas para seu comércio crescer.</p>
             <ol className={s.floors} id="rua-floors">
               {pillars.map((pillar, i) => (
                 <li key={pillar.title} className={`${s.floor} ${i === 0 ? s.base : ""}`}>
@@ -279,7 +279,7 @@ export default function RuaHome() {
                 </li>
               ))}
             </ol>
-            <p className={`${s.lead} ${s.alsoDesign}`} data-rua-words="">Também criamos design, motion graphics e vídeos para a sua marca. <Link href="/design" className={s.floorLink}>Ver design →</Link></p>
+            <p className={`${s.lead} ${s.alsoDesign}`} data-rua-words="">Design, campanhas e experiências são complementos da sua solução NexuSync, definidos conforme seu negócio.</p>
           </div>
         </div>
       </section>
@@ -306,10 +306,10 @@ export default function RuaHome() {
       <section className={`${s.final} ${s.grab}`} id="final" data-key="8" data-rua-grab="">
         <div className={`${s.wrap} ${s.pad}`}>
           <p className={s.eyebrow} style={{ justifyContent: "center" }}>Vamos começar?</p>
-          <h2 data-rua-type="">Seu negócio já é único. Está na hora de o seu site <span className={s.hi} data-hi="">mostrar isso.</span></h2>
-          <p className={`${s.lead} ${s.finalLead}`} data-rua-words="">Conte o que você faz. Você recebe preço, prazo e tudo o que entra no projeto antes de decidir.</p>
+          <h2 data-rua-type="">Vamos <span className={s.hi} data-hi="">acender seu negócio?</span></h2>
+          <p className={`${s.lead} ${s.finalLead}`} data-rua-words="">Conte o que você vende. Vamos encontrar a estrutura certa para seu comércio, com escopo e investimento antes de decidir.</p>
           <div className={s.ctas}>
-            <ProposalButton source="sites">Pedir minha proposta</ProposalButton>
+            <ProposalButton source="sites">Quero meu negócio online</ProposalButton>
             <WhatsAppButton href={contactWhatsApp} />
           </div>
           <Link href="/templates" className={s.floorLink}>ou explore as demonstrações →</Link>
@@ -331,7 +331,7 @@ export default function RuaHome() {
       <footer className={s.footer}>
         <div className={`${s.wrap} ${s.pad} ${s.footerInner}`}>
           <span>© NexuSync</span>
-          <span>Sites sob medida e interativos. Design e motion graphics para a sua marca.</span>
+          <span>Tecnologia para quem vive do comércio. Catálogos, cardápios e lojas virtuais.</span>
           <span><Link href="/quem-somos">Quem somos</Link> · <Link href="/privacidade">Privacidade</Link></span>
         </div>
       </footer>

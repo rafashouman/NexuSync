@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import RuaHome from "@/components/rua/RuaHome";
-import { faqs, presence } from "@/components/rua/content";
+import { faqs } from "@/components/rua/content";
 
-const title = "Criação de Sites Personalizados e Interativos | NexuSync";
+const title = "Catálogo, Cardápio e Loja Virtual | NexuSync";
 const description =
-  "Sites sob medida, landing pages, hotsites e catálogos digitais com interações que fazem o cliente explorar. Leves no celular e com SEO desde a base.";
+  "Tecnologia para pequenos comércios: catálogo online, cardápio e loja virtual com sua marca. Facilite pedidos e organize sua presença digital.";
 
 export const metadata: Metadata = {
   title,
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
         url: "https://nexusync.online/images/og-rua-acesa.jpg",
         width: 1200,
         height: 630,
-        alt: "Rua à noite com o concorrente em 1º na busca e o seu negócio invisível: NexuSync, sites e SEO orgânico",
+        alt: "Rua Acesa: NexuSync, tecnologia para quem vive do comércio",
       },
     ],
   },
@@ -33,8 +33,6 @@ export const metadata: Metadata = {
     images: ["https://nexusync.online/images/og-rua-acesa.jpg"],
   },
 };
-
-const toNumber = (brl: string) => brl.replace(/\./g, "").replace(",", ".");
 
 const structuredData = {
   "@context": "https://schema.org",
@@ -51,18 +49,12 @@ const structuredData = {
     {
       "@type": "Service",
       "@id": "https://nexusync.online/#presence",
-      name: `Criação de site — plano ${presence.name}`,
-      serviceType: "Criação de sites personalizados",
-      description: presence.description,
+      name: "Catálogos, cardápios e lojas virtuais",
+      serviceType: "Soluções digitais para pequenos comércios",
+      description,
       provider: { "@id": "https://nexusync.online/#organization" },
       areaServed: { "@type": "Country", name: "Brasil" },
-      offers: {
-        "@type": "Offer",
-        price: toNumber(presence.price),
-        priceCurrency: "BRL",
-        url: "https://nexusync.online/#entregaveis",
-        availability: "https://schema.org/InStock",
-      },
+      url: "https://nexusync.online/#entregaveis",
     },
   ],
 };
