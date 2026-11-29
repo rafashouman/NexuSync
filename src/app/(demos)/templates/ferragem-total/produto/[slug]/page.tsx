@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Info, MessageCircle, Weight } from "lucide-react";
 import { JsonLd } from "@/components/JsonLd";
 import {
-  PRODUCTS, STORE, getCategory, getProduct, installmentLabel, money, productPath, storeWhatsApp, type Product,
+  STORE, getCategory, installmentLabel, money, productPath, storeWhatsApp, type Product,
 } from "@/components/ferragem/catalog-data";
 import { AddToCart } from "@/components/ferragem/AddToCart";
 import { PriceBlock } from "@/components/ferragem/ProductCard";
@@ -13,6 +13,7 @@ import { ProductRow } from "@/components/ferragem/ProductRow";
 import { SharePanel } from "@/components/ferragem/SharePanel";
 import { goesWith, similarTo } from "@/components/ferragem/suggestions";
 import s from "@/components/ferragem/ferragem.module.css";
+import { getCatalog, getCatalogProduct } from "@/lib/ferragem-catalog";
 
 const SITE = "https://nexusync.online";
 
@@ -24,8 +25,9 @@ type Props = { params: Promise<{ slug: string }> };
  */
 export const instant = false;
 
-export function generateStaticParams() {
-  return PRODUCTS.map((product) => ({ slug: product.slug }));
+/** Produtos criados depois do deploy são gerados na primeira visita. */
+export async function generateStaticParams() {
+  return (await getCatalog()).map((product) => ({ slug: product.slug }));
 }
 
 function priceLine(product: Product) {
@@ -33,7 +35,7 @@ function priceLine(product: Product) {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const product = getProduct((await params).slug);
+  const product = await getCatalogProduct((await params).slug);
   if (!product) return {};
   const title = `${product.name} | ${STORE.name}`;
   const description = `${priceLine(product)} ${product.summary}`;
@@ -52,12 +54,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ProductPage({ params }: Props) {
-  const product = getProduct((await params).slug);
+  const { slug } = await params;
+  const catalog = await getCatalog();
+  const product = catalog.find((item) => item.slug === slug);
   if (!product) notFound();
   const category = getCategory(product.category)!;
   const path = productPath(product);
-  const together = goesWith(product.slug);
-  const similar = similarTo(product, together);
+  const together = goesWith(product.slug, catalog);
+  const similar = similarTo(product, catalog, together);
   const askMessage = `Olá! Tenho interesse neste produto do catálogo:\n*${product.name}* (cód. ${product.sku})\n${money(product.cashPrice)} à vista\n${SITE}${path}`;
 
   return (

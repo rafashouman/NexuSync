@@ -150,6 +150,7 @@
 .compact .ownerBar { top: 55px; }
 .ownerBar p { margin: 0; font-size: 14px; max-width: 70ch; }
 .ownerBar button { font: 600 13px/1 var(--body); background: none; border: 0; color: inherit; text-decoration: underline; cursor: pointer; padding: 6px 0; }
+.ownerBar a { font: 600 13px/1 var(--body); color: inherit; text-decoration: underline; padding: 6px 0; }
 
 /* ---------- abertura ---------- */
 .hero {

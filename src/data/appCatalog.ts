@@ -2,12 +2,12 @@ export const appCatalog = [
   {
     slug: "chronos", name: "Chronos · Agenda de beleza", category: "Agendamentos",
     path: "/chronos",
-    description: "Marque corte, barba ou escova e consulte os horários do salão.",
+    description: "Marque corte, barba ou escova com o profissional que preferir, em horários que respeitam a duração de cada serviço.",
   },
   {
-    slug: "pulsemetrics", name: "PulseMetrics", category: "Indicadores de negócio",
+    slug: "pulsemetrics", name: "PulseMetrics · Insights do comércio", category: "Indicadores de negócio",
     path: "/pulsemetrics",
-    description: "Explore a receita e os eventos de uma campanha com dados demonstrativos.",
+    description: "Veja o mês a mês, o dia mais forte, o horário de pico, os produtos parados e o que vende junto.",
   },
   {
     slug: "pulsespin", name: "PulseSpin · Roleta de cupons", category: "Campanhas promocionais",

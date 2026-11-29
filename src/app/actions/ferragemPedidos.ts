@@ -2,9 +2,10 @@
 
 import { randomInt } from "node:crypto";
 import { headers } from "next/headers";
+import { getCatalog } from "@/lib/ferragem-catalog";
 import { getDb } from "@/lib/mongodb";
 import {
-  ADDRESS_MAX, MAX_QTY, NOTE_MAX, STORE, deliveryErrors, freightFor, getProduct, mapsLink, orderMessage, storeWhatsApp, type Delivery,
+  ADDRESS_MAX, MAX_QTY, NOTE_MAX, STORE, deliveryErrors, freightFor, mapsLink, orderMessage, storeWhatsApp, type Delivery,
 } from "@/components/ferragem/catalog-data";
 
 const MAX_LINES = 80;
@@ -65,9 +66,11 @@ export async function sendFerragemOrder(input: {
   if (typeof input.requestId !== "string" || !/^[a-z0-9-]{10,64}$/.test(input.requestId)) return invalid;
   if (!Array.isArray(input.items) || input.items.length === 0 || input.items.length > MAX_LINES) return invalid;
 
+  // Preço e disponibilidade vêm do catálogo cadastrado pela loja (com o arquivo do código como plano B).
+  const catalog = await getCatalog();
   const lines = [];
   for (const item of input.items as { slug?: unknown; qty?: unknown }[]) {
-    const product = typeof item?.slug === "string" ? getProduct(item.slug) : undefined;
+    const product = typeof item?.slug === "string" ? catalog.find((entry) => entry.slug === item.slug) : undefined;
     const qty = Number(item?.qty);
     if (!product || !Number.isInteger(qty) || qty < 1 || qty > MAX_QTY) {
       return { ok: false, error: "Um produto do carrinho mudou no catálogo. Remova e adicione de novo." };

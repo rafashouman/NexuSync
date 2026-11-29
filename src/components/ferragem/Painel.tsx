@@ -9,10 +9,21 @@ import {
   logoutFerragem,
   setFerragemOrderStatus,
   setFerragemPanelNote,
+  listFerragemStock,
+  moveFerragemStock,
+  setFerragemStockMin,
+  listFerragemProducts,
   type PanelOrder,
   type PanelResult,
 } from "@/app/actions/ferragemPainel";
-import { STORE, installmentText, money } from "./catalog-data";
+import { EstoqueView } from "@/components/gestao/EstoqueView";
+import { GestaoTabs, STORE_TABS, type GestaoTab } from "@/components/gestao/GestaoTabs";
+import { ProdutosAdmin } from "./ProdutosAdmin";
+import type { AdminProduct } from "./product-form";
+import type { ResultOrder, StockAdapter, StockProduct } from "@/components/gestao/model";
+import { InsightsOverlay } from "@/components/gestao/InsightsView";
+import { ResultadosView } from "@/components/gestao/ResultadosView";
+import { CATEGORIES, PRODUCTS, STORE, installmentText, money } from "./catalog-data";
 import { NOTE_PANEL_MAX, ORDER_STATUSES, isOpen, nextStep, statusHint, statusLabel, type OrderStatus } from "./order-status";
 import s from "./ferragem.module.css";
 import p from "./painel.module.css";
@@ -31,6 +42,21 @@ const FILTERS = [
 
 type FilterId = (typeof FILTERS)[number]["id"];
 
+const stockAdapter: StockAdapter = { load: listFerragemStock, move: moveFerragemStock, setMin: setFerragemStockMin };
+const categoryName = new Map(CATEGORIES.map((category) => [category.slug, category.name]));
+const toStock = (products: readonly { sku: string; name: string; category: string }[]): StockProduct[] =>
+  products.map((product) => ({ key: product.sku, name: product.name, group: categoryName.get(product.category) ?? product.category }));
+const fallbackStock = toStock(PRODUCTS);
+
+/** Pedidos do painel no formato dos resultados: entregue conta como concluído; valores à vista. */
+const toResults = (orders: readonly PanelOrder[]): ResultOrder[] => orders.map((order) => ({
+  at: order.createdAt,
+  total: order.cashTotal,
+  state: order.status === "entregue" ? "concluido" : order.status === "cancelado" ? "cancelado" : "aberto",
+  channel: order.mode === "entrega" ? "Entrega" : "Retirada",
+  items: order.items.map((item) => ({ key: item.sku, name: item.name, qty: item.qty, total: item.total })),
+}));
+
 const dayOf = (time: number) => new Date(time).toLocaleDateString("pt-BR", { timeZone: TIME_ZONE });
 const whenOf = (time: number) =>
   new Date(time).toLocaleString("pt-BR", { timeZone: TIME_ZONE, day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
@@ -46,6 +72,9 @@ function customerWhatsApp(order: PanelOrder) {
 
 export function Painel() {
   const [view, setView] = useState<"abrindo" | "login" | "pedidos">("abrindo");
+  const [tab, setTab] = useState<GestaoTab>("pedidos");
+  const [products, setProducts] = useState<AdminProduct[] | null>(null);
+  const [insights, setInsights] = useState(false);
   const [orders, setOrders] = useState<PanelOrder[] | null>(null);
   const [updatedAt, setUpdatedAt] = useState(0);
   const [filter, setFilter] = useState<FilterId>("abertos");
@@ -106,6 +135,17 @@ export function Painel() {
       document.removeEventListener("visibilitychange", refresh);
     };
   }, [view, load]);
+
+  // Cadastro do painel (inclui produtos fora da loja). Carrega ao abrir Produtos ou Estoque.
+  const loadProducts = useCallback(async () => {
+    try {
+      const list = await listFerragemProducts();
+      if (list === null) { toLogin("Sua sessão terminou. Entre de novo."); return; }
+      setProducts(list);
+    } catch {
+      setNotice("Não conseguimos buscar os produtos. Confira a internet e o banco de dados.");
+    }
+  }, [toLogin]);
 
   async function login(event: FormEvent) {
     event.preventDefault();
@@ -216,7 +256,7 @@ export function Painel() {
       <div className={p.head}>
         <div>
           <p className={s.kicker}>{STORE.name} · área da loja</p>
-          <h1 className={s.cartTitle}>Painel de pedidos</h1>
+          <h1 className={s.cartTitle}>Painel da loja</h1>
         </div>
         <div className={p.headActions}>
           <button type="button" className={p.ghost} onClick={load}><RefreshCw size={18} aria-hidden="true" />Atualizar</button>
@@ -224,6 +264,19 @@ export function Painel() {
         </div>
       </div>
 
+      <GestaoTabs value={tab} onChange={(next) => { setTab(next); if (next === "produtos" || next === "estoque") void loadProducts(); }} tabs={STORE_TABS} />
+
+      {tab === "produtos" && <ProdutosAdmin products={products} reload={loadProducts} onExpired={() => toLogin("Sua sessão terminou. Entre de novo.")} />}
+      {tab === "estoque" && <EstoqueView products={products ? toStock(products) : fallbackStock} adapter={stockAdapter} onExpired={() => toLogin("Sua sessão terminou. Entre de novo.")} />}
+      {tab === "resultados" && <ResultadosView orders={toResults(all)} source={`Pedidos registrados no catálogo (até os ${all.length} mais recentes), valores à vista.`}
+        onOpenInsights={() => { setInsights(true); void loadProducts(); }} />}
+      {insights && (
+        <InsightsOverlay orders={toResults(all)} storeName={STORE.name} onClose={() => setInsights(false)} stockAdapter={stockAdapter}
+          products={(products ? products.filter((item) => item.active) : PRODUCTS).map((item) => ({ key: item.sku, name: item.name }))}
+          source={`Pedidos do catálogo (até os ${all.length} mais recentes), valores à vista. Cancelados não entram.`} />
+      )}
+
+      {tab === "pedidos" && <>
       {orders && (
         <dl className={p.stats}>
           <div><dt>Hoje</dt><dd>{today.length}</dd><span>{money(today.reduce((sum, order) => sum + order.cashTotal, 0))} à vista</span></div>
@@ -387,6 +440,7 @@ export function Painel() {
           );
         })}
       </ul>
+      </>}
     </div>
   );
 }

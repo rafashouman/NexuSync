@@ -58,9 +58,9 @@ export default function LojasPage() {
         <VitrineWorld />
         <div className={`${r.wrap} ${r.pad} ${s.hero}`}>
           <p className={r.eyebrow}>Soluções para o comércio · NexuSync</p>
-          <h1>Seu comércio online. <span className={r.hi}>Do seu jeito de vender.</span></h1>
+          <h1>Seu negócio online. <span className={r.hi}>Do seu jeito.</span></h1>
           <p className={r.lead}>
-            Catálogo, cardápio ou loja virtual com sua marca e sistema próprio. Seus produtos organizados para o cliente escolher, pedir orçamento ou comprar.
+            Catálogos, cardápios e lojas virtuais com sua marca, seu domínio e ferramentas para gerenciar suas vendas. Um sistema, três jeitos de vender.
           </p>
           <div className={r.ctas}>
             <Cta href="#formatos">Encontrar minha solução</Cta>
@@ -92,6 +92,7 @@ export default function LojasPage() {
                     <span>Quero {solution.id === "loja-virtual" ? "minha loja" : `meu ${solution.name.toLowerCase()}`}</span>
                     <em aria-hidden="true"><ArrowIcon /></em>
                   </Link>
+                  <Link className={s.textLink} href={solution.href}>Conhecer {solution.title.toLowerCase()} <ArrowIcon /></Link>
                   <Link className={s.textLink} href={solution.demoHref}>Experimentar a demonstração <ArrowIcon /></Link>
                 </div>
               </article>
@@ -156,6 +157,7 @@ export default function LojasPage() {
           </div>
           <div className={r.ctas} style={{ marginTop: 28 }}>
             <Cta href={quote("crescimento")}>Quero divulgar minha vitrine</Cta>
+            <Cta href="/plataforma#crescimento" line>Ver todos os recursos</Cta>
           </div>
         </div>
       </section>

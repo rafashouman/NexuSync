@@ -194,8 +194,8 @@ function ContactForm() {
     : PUBLIC_QUOTE_INTERESTS;
   return (
     <div className={s.formPanel} id="contato">
-      <p className={s.formKicker}>Iniciar projeto</p>
-      <h2 className={s.formTitle}>Vamos conversar sobre <span>seu comércio online?</span></h2>
+      <p className={s.formKicker}>Diagnóstico</p>
+      <h2 className={s.formTitle}>Vamos conhecer <span>seu negócio?</span></h2>
       <p className={s.formLead}>Conte o que você vende e como recebe pedidos hoje. Vamos definir o formato, os recursos, a implantação e a continuidade da sua solução.</p>
 
       {done ? (
@@ -213,8 +213,12 @@ function ContactForm() {
         </div>
       ) : (
         <form id="orcamento" onSubmit={handleSubmit} onFocusCapture={handleFormStart} className={s.form}>
+          <Diagnosis onSuggest={(id) => {
+            setInterest(id);
+            trackAnalyticsEvent({ eventName: "quote_interest_select", interest: id, section: "form" });
+          }} />
           <div className={s.fRow}>
-            <label htmlFor="interesse">1. O que você precisa?</label>
+            <label htmlFor="interesse">3. Direcionamento sugerido (você pode trocar)</label>
             <select id="interesse" name="interesse" value={interest}
               onChange={(event) => {
                 setInterest(event.target.value);
@@ -291,6 +295,60 @@ function ContactForm() {
           {error && <p role="alert" className={s.fErr}>{error}</p>}
         </form>
       )}
+    </div>
+  );
+}
+
+const BUSINESS_TYPES = [
+  ["loja", "Loja ou comércio local"],
+  ["food", "Restaurante, lancheria ou delivery"],
+  ["online", "Comércio com vendas pela internet"],
+  ["outro", "Outro tipo de negócio"],
+] as const;
+const NEEDS = [
+  ["mostrar", "Mostrar meus produtos online"],
+  ["vender", "Vender diretamente pela internet"],
+  ["organizar", "Organizar minha operação"],
+  ["atrair", "Atrair mais clientes"],
+  ["ajuda", "Preciso de ajuda para decidir"],
+] as const;
+type Business = (typeof BUSINESS_TYPES)[number][0];
+type Need = (typeof NEEDS)[number][0];
+
+/** The visitor describes the business, not the technology: the solution is part of the diagnosis. */
+function suggestInterest(business: Business, need: Need) {
+  if (need === "ajuda") return "nao-sei";
+  if (need === "atrair") return "crescimento";
+  if (need === "vender" || business === "online") return "loja-virtual";
+  if (business === "food") return "cardapio-online";
+  if (business === "loja") return "catalogo-online";
+  return "nao-sei";
+}
+
+function Diagnosis({ onSuggest }: { onSuggest: (interest: string) => void }) {
+  const [business, setBusiness] = useState<Business | "">("");
+  const [need, setNeed] = useState<Need | "">("");
+  const pick = (nextBusiness: Business | "", nextNeed: Need | "") => {
+    setBusiness(nextBusiness);
+    setNeed(nextNeed);
+    if (nextBusiness && nextNeed) onSuggest(suggestInterest(nextBusiness, nextNeed));
+  };
+  return (
+    <div className={s.fGrid}>
+      <div className={s.fRow}>
+        <label htmlFor="diag-negocio">1. Qual é o seu tipo de negócio?</label>
+        <select id="diag-negocio" value={business} onChange={(event) => pick(event.target.value as Business, need)}>
+          <option value="" disabled>Escolha uma opção</option>
+          {BUSINESS_TYPES.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+        </select>
+      </div>
+      <div className={s.fRow}>
+        <label htmlFor="diag-necessidade">2. O que você precisa neste momento?</label>
+        <select id="diag-necessidade" value={need} onChange={(event) => pick(business, event.target.value as Need)}>
+          <option value="" disabled>Escolha uma opção</option>
+          {NEEDS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+        </select>
+      </div>
     </div>
   );
 }

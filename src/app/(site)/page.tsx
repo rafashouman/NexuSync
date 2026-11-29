@@ -54,7 +54,7 @@ const structuredData = {
       description,
       provider: { "@id": "https://nexusync.online/#organization" },
       areaServed: { "@type": "Country", name: "Brasil" },
-      url: "https://nexusync.online/#entregaveis",
+      url: "https://nexusync.online/solucoes",
     },
   ],
 };

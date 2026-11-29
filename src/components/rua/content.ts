@@ -89,18 +89,11 @@ export const phases = [
   ["Colocamos no ar", "Publicamos após sua aprovação e mostramos como usar sua solução."],
 ] as const;
 
-export const pillars = [
-  { title: "Sua vitrine", text: "Produtos organizados para facilitar a escolha e o pedido.", href: "/solucoes#formatos", cta: "Conheça as soluções" },
-  { title: "Gestão e produtividade", text: "Ferramentas para acompanhar o comércio, conforme os módulos disponíveis.", href: "/apps", cta: "Conheça os aplicativos" },
-  { title: "Experiências que engajam", text: "Vitrines interativas e campanhas que ajudam o cliente a explorar seus produtos.", href: "/templates", cta: "Experimente as demonstrações" },
-  { title: "Crescimento", text: "Design, conteúdo e campanhas como complementos para levar pessoas até sua vitrine.", href: "/solucoes#complementos", cta: "Conheça os complementos" },
-] as const;
-
 export const faqs = [
   ["Qual solução combina com meu comércio?", "O catálogo ajuda a mostrar produtos e receber orçamentos. O cardápio facilita a escolha e o pedido. A loja virtual atende quem precisa de carrinho e compra online. Definimos a opção conforme seu negócio."],
   ["Quanto custa colocar meu negócio online?", "O investimento depende da solução, do volume de produtos e dos recursos necessários. Você recebe uma proposta com implantação, manutenção quando aplicável, prazo e escopo antes de decidir."],
   ["Posso receber pedidos pelo WhatsApp?", "Sim, quando previsto na solução. Você pode organizar produtos e receber pedidos ou listas de orçamento pelo WhatsApp."],
-  ["Posso contratar gestão e divulgação?", "Os módulos de gestão e serviços de design, conteúdo e tráfego complementam a solução, conforme a disponibilidade e o escopo contratado."],
+  ["Posso contratar gestão e divulgação?", "Sim, como complemento da sua solução. Módulos de gestão, design, conteúdo e tráfego entram conforme a disponibilidade de cada módulo e o escopo contratado."],
   ["O site vai aparecer no Google?", "A configuração de SEO depende do escopo. Ela prepara a vitrine para mecanismos de busca, mas não garante posição nem indexação."],
   ["Domínio e hospedagem estão incluídos?", "O registro, hospedagem e renovações são definidos na proposta."],
   ["Funciona no celular?", "Sim. As vitrines são adaptadas para celular, tablet e computador, com foco na navegação e na escolha dos produtos."],

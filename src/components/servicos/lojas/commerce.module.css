@@ -5,7 +5,7 @@
 .solutionCard > small { color: var(--mute); font: 500 12px var(--mono); }
 .solutionCard .solutionGoal { color: var(--ink); font-weight: 600; }
 .solutionActions { display: grid; gap: 12px; margin-top: auto; padding-top: 12px; }
-.solutionActions > a:last-child { margin-top: 0; justify-self: start; font-size: 14px; }
+.solutionActions > a:not(:first-child) { margin-top: 0; justify-self: start; font-size: 14px; }
 .addons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 36px; margin-top: 32px; border-top: 1px solid var(--line); }
 .addons article { padding-block: 24px; border-bottom: 1px solid var(--line); }
 .addons h3 { margin: 0 0 10px; color: var(--ink); font: 700 23px/1.2 var(--display); }

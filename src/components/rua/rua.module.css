@@ -556,3 +556,61 @@
   .rua *::before,
   .rua *::after { transition-duration: 0.01ms !important; }
 }
+
+/* ---------- capítulo 02: apoio do título da dor ---------- */
+.scenesLead { max-width: 62ch; margin: -6px 0 28px; }
+
+/* ---------- capítulo 05: gestão, por trás do balcão ---------- */
+.ops { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); gap: 48px; align-items: center; }
+.opsList { list-style: none; margin: 26px 0 8px; padding: 0; display: grid; gap: 8px; }
+.opsList li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 18px; border: 1px solid var(--line); background: rgba(var(--navy-rgb), 0.84); border-radius: 3px; }
+.opsList li > span { display: grid; gap: 2px; color: var(--mute); font-size: 15px; }
+.opsList b { color: var(--ink); font: 700 18px/1.2 var(--display); }
+.opsList small { flex: none; font: 500 11px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--amber); border: 1px solid rgba(var(--amber-rgb), 0.45); border-radius: 2px; padding: 4px 8px; }
+.opsList small[data-status="desenvolvimento"] { color: var(--dim); border-color: var(--line); border-style: dashed; }
+.counter { border: 1px solid var(--line); background: rgba(var(--night-rgb), 0.88); border-radius: 4px; padding: 20px; display: grid; gap: 18px; box-shadow: 0 24px 60px -30px rgba(var(--amber-rgb), 0.35); }
+.counterHead { display: flex; justify-content: space-between; font: 500 12px var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); }
+.counterHead i { font-style: normal; color: var(--amber); display: inline-flex; align-items: center; gap: 6px; }
+.counterHead i::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: livePulse 1.6s ease-in-out infinite; }
+.tickets { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.tickets li { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 14px; border: 1px solid var(--line); border-radius: 3px; background: rgba(var(--navy-rgb), 0.7); font-size: 14px; color: var(--mute); animation: ticketIn 9s cubic-bezier(0.2, 0.8, 0.2, 1) infinite both; }
+.tickets li:nth-child(2) { animation-delay: 0.5s; }
+.tickets li:nth-child(3) { animation-delay: 1s; }
+.tickets b { font: 600 13px var(--mono); color: var(--ink); }
+.tickets em { font: 500 11px var(--mono); font-style: normal; text-transform: uppercase; letter-spacing: 0.08em; color: var(--signal); }
+.tickets li:first-child { border-color: rgba(var(--amber-rgb), 0.55); }
+.tickets li:first-child em { color: var(--amber); }
+.stock { display: grid; gap: 10px; border-top: 1px solid var(--line); padding-top: 16px; }
+.stock p { margin: 0; display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; align-items: center; font: 500 12px var(--mono); color: var(--dim); }
+.stock i { height: 6px; border-radius: 3px; background: rgba(150, 176, 255, 0.12); position: relative; overflow: hidden; }
+.stock i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--w); background: linear-gradient(90deg, rgba(var(--signal-rgb), 0.8), rgb(var(--amber-rgb))); animation: stockFill 6s ease-in-out infinite alternate; }
+@keyframes ticketIn { 0% { opacity: 0; transform: translateY(-14px); } 8%, 88% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(6px); } }
+@keyframes stockFill { from { scale: 0.55 1; transform-origin: left; } to { scale: 1 1; } }
+@keyframes livePulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+/* ---------- capítulo 07: negócios reais ---------- */
+.cases { list-style: none; margin: 32px 0 24px; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.case { height: 100%; display: grid; gap: 10px; align-content: start; padding: 22px; border: 1px solid var(--line); background: rgba(var(--navy-rgb), 0.82); border-radius: 4px; text-decoration: none; color: var(--ink); transition: border-color 0.3s, translate 0.3s; }
+.case:hover, .case:focus-visible { border-color: rgba(var(--amber-rgb), 0.55); translate: 0 -3px; }
+.case small { font: 500 11px var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--signal); }
+.case h3, .caseTitle { margin: 0; font: 700 22px/1.2 var(--display); }
+.case p { margin: 0; color: var(--mute); font-size: 15px; }
+.caseTag { justify-self: start; margin-top: 6px; font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--dim); border: 1px dashed var(--line); border-radius: 2px; padding: 4px 8px; }
+.case[data-kind="cliente"] { border-color: rgba(var(--amber-rgb), 0.45); }
+.case[data-kind="cliente"] .caseTag { color: var(--amber); border-style: solid; border-color: rgba(var(--amber-rgb), 0.45); }
+
+/* ---------- convite final ---------- */
+.finalTag { margin: 18px 0 0; text-align: center; font: 500 12px var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); }
+
+@media (max-width: 960px) {
+  .ops { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .cases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .cases { grid-template-columns: minmax(0, 1fr); }
+  .opsList li { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .stock p { grid-template-columns: 96px minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tickets li, .stock i::after, .counterHead i::before { animation: none; }
+}

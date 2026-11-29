@@ -14,13 +14,13 @@ const delivery: TourStep[] = [
 export const tours = {
   chronos: [
     { target: "service", title: "Escolha um serviço", text: "Toque em um cartão para selecionar o atendimento. Confira o preço e a duração antes de marcar." },
-    { target: "date", title: "Encontre um horário", text: "Toque na data e escolha um dos horários disponíveis. Informe seu nome e confirme o horário." },
-    { target: "dashboard", title: "Veja a agenda da equipe", text: "Toque em Ver agenda do salão para consultar os horários livres e reservados." },
+    { target: "date", title: "Encontre um horário", text: "Escolha com quem, o dia e um horário livre. Os horários mudam conforme a duração do serviço. Depois, informe seu nome e confirme." },
+    { target: "dashboard", title: "Veja a agenda da equipe", text: "Toque em Ver agenda do salão para ver os horários reservados de cada profissional no dia." },
   ],
   pulsemetrics: [
-    { target: "period", title: "Escolha o período", text: "Toque em 7D para ver os últimos sete dias. Os indicadores acompanham sua escolha." },
-    { target: "chart", title: "Compare as barras", text: "As barras mostram o tráfego e as conversões de cada período. No computador, passe o ponteiro para ver os valores." },
-    { target: "lead", title: "Experimente um evento", text: "Toque em Disparar Lead para registrar um contato e veja a nova linha no histórico." },
+    { target: "period", title: "Escolha o período", text: "Troque entre 30 e 90 dias. Dia da semana, horário, canais e combinações acompanham sua escolha." },
+    { target: "chart", title: "Compare os meses", text: "Toque numa barra para ver faturamento, pedidos e ticket médio daquele mês. O mês atual aparece listrado, porque ainda não terminou." },
+    { target: "stalled", title: "Veja o que está parado", text: "Produtos sem venda nos últimos 30 dias. Um bom ponto de partida para revisar preço, foto ou destaque." },
   ],
   pulsespin: [
     { target: "prizes", title: "Conheça os prêmios", text: "Veja o que pode sair no sorteio e a chance de ganhar cada recompensa." },

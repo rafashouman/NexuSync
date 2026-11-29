@@ -46,7 +46,10 @@ const origin = process.argv[2] || 'http://localhost:3000';
     assert.equal(location.pathname, expected.pathname, `${route.source}: destination`);
     assert.equal(location.hash, expected.hash, `${route.source}: destination anchor`);
     assert.equal(location.searchParams.get('utm_source'), 'nexusync-check', `${route.source}: preserve campaign attribution`);
-    if (location.hash) assert.ok(commerceHtml.includes(`id="${location.hash.slice(1)}"`), `${route.source}: anchor exists`);
+    if (location.hash) {
+      const target = await (await fetch(new URL(location.pathname, origin))).text();
+      assert.ok(target.includes(`id="${location.hash.slice(1)}"`), `${route.source}: anchor exists`);
+    }
     console.log(`OK redirect ${route.source}`);
   }
   for (const path of ['/sitemap.xml', '/robots.txt']) {

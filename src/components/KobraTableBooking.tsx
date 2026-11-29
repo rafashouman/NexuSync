@@ -27,112 +27,18 @@ import {
   VolumeX,
   Search,
   Check,
-  ChefHat,
   Bike,
   Store,
-  TrendingUp,
-  Timer,
-  Receipt,
-  ArrowRight,
   BellRing,
 } from "lucide-react";
 import { onPlayerChange, signInPlayer, type Player } from "@/lib/player";
 import { bookAppointment } from "@/app/actions/bookAppointment";
 import { trackMetaEvent } from "@/components/MetaPixel";
+import { CozinhaView, type KitchenColumn, type KitchenOrder } from "@/components/gestao/CozinhaView";
+import { KitchenSoundEngine } from "@/lib/audio/kitchen-sound";
 
-// ==========================================
-// WEB AUDIO SYNTHESIZER (ZERO EXTERNAL ASSETS)
-// ==========================================
-class KobraSoundEngine {
-  private ctx: AudioContext | null = null;
-  public enabled: boolean = false;
-
-  private init() {
-    if (typeof window === "undefined") return;
-    if (!this.ctx) {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (AudioCtx) this.ctx = new AudioCtx();
-    }
-    if (this.ctx && this.ctx.state === "suspended") {
-      this.ctx.resume();
-    }
-  }
-
-  playClick() {
-    if (!this.enabled) return;
-    this.init();
-    if (!this.ctx) return;
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(520, this.ctx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(180, this.ctx.currentTime + 0.045);
-    gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
-    gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + 0.045);
-    osc.connect(gain);
-    gain.connect(this.ctx.destination);
-    osc.start();
-    osc.stop(this.ctx.currentTime + 0.05);
-  }
-
-  playAddCart() {
-    if (!this.enabled) return;
-    this.init();
-    if (!this.ctx) return;
-    const now = this.ctx.currentTime;
-    [440, 660].forEach((freq, i) => {
-      if (!this.ctx) return;
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(freq, now + i * 0.06);
-      gain.gain.setValueAtTime(0.14, now + i * 0.06);
-      gain.gain.exponentialRampToValueAtTime(0.008, now + i * 0.06 + 0.12);
-      osc.connect(gain);
-      gain.connect(this.ctx.destination);
-      osc.start(now + i * 0.06);
-      osc.stop(now + i * 0.06 + 0.13);
-    });
-  }
-
-  playSuccessBell() {
-    if (!this.enabled) return;
-    this.init();
-    if (!this.ctx) return;
-    const now = this.ctx.currentTime;
-    [587.33, 880, 1174.66].forEach((freq, idx) => {
-      if (!this.ctx) return;
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(freq, now + idx * 0.08);
-      gain.gain.setValueAtTime(0.18, now + idx * 0.08);
-      gain.gain.exponentialRampToValueAtTime(0.005, now + idx * 0.08 + 0.35);
-      osc.connect(gain);
-      gain.connect(this.ctx.destination);
-      osc.start(now + idx * 0.08);
-      osc.stop(now + idx * 0.08 + 0.36);
-    });
-  }
-
-  playError() {
-    if (!this.enabled) return;
-    this.init();
-    if (!this.ctx) return;
-    const now = this.ctx.currentTime;
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-    osc.type = "sawtooth";
-    osc.frequency.setValueAtTime(160, now);
-    osc.frequency.linearRampToValueAtTime(110, now + 0.22);
-    gain.gain.setValueAtTime(0.15, now);
-    gain.gain.linearRampToValueAtTime(0.01, now + 0.22);
-    osc.connect(gain);
-    gain.connect(this.ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.24);
-  }
-}
+// Sons do balcão e da cozinha: o mesmo motor usado pela tela de cozinha da plataforma.
+const KobraSoundEngine = KitchenSoundEngine;
 
 // ==========================================
 // CATALOGO COMPLETO DE PRODUTOS & DADOS
@@ -337,6 +243,12 @@ const SEATING_ZONES = [
   },
 ];
 
+const KITCHEN_COLUMNS: KitchenColumn[] = [
+  { id: "recebidos", label: "Recebidos", statuses: ["PREPARANDO"] },
+  { id: "chapa", label: "Na chapa", statuses: ["NA BRASA"] },
+  { id: "prontos", label: "Prontos", statuses: ["PRONTO"] },
+];
+
 const INITIAL_ORDERS: KobraOrderRecord[] = [
   {
     id: "KBR-8841",
@@ -386,7 +298,7 @@ export default function KobraTableBooking({
   onClose,
   initialTab = "pos",
 }: KobraTableBookingProps) {
-  const soundRef = useRef<KobraSoundEngine | null>(null);
+  const soundRef = useRef<KitchenSoundEngine | null>(null);
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [activeTab, setActiveTab] = useState<"pos" | "booking" | "dashboard">(initialTab);
   const [visualToast, setVisualToast] = useState<{ title: string; subtitle: string } | null>(null);
@@ -702,10 +614,39 @@ export default function KobraTableBooking({
     window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(text)}`, "_blank");
   };
 
-  // Dashboard Metrics
-  const totalRevenueToday = useMemo(
-    () => liveOrders.reduce((acc, o) => acc + o.total, 0) + 1840.5,
-    [liveOrders]
+  // Cozinha: cada pedido ganha um horário de chegada na primeira vez que aparece (os de exemplo, há prepMinutes).
+  const [stamps, setStamps] = useState<Record<string, number>>({});
+  useEffect(() => {
+    const missing = liveOrders.filter((order) => stamps[order.id] === undefined);
+    if (!missing.length) return;
+    const timer = window.setTimeout(() => {
+      const at = Date.now();
+      setStamps((prev) => {
+        const next = { ...prev };
+        missing.forEach((order) => { next[order.id] ??= at - order.prepMinutes * 60_000; });
+        return next;
+      });
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [liveOrders, stamps]);
+
+  const kitchenOrders = useMemo<KitchenOrder[]>(
+    () => liveOrders
+      .filter((order) => order.status !== "ENTREGUE" && stamps[order.id] !== undefined)
+      .map((order) => ({
+        id: order.id,
+        code: `#${order.id}`,
+        createdAt: stamps[order.id],
+        status: order.status,
+        mode: { DELIVERY: "Delivery", PICKUP: "Retirada", MESA: "Mesa" }[order.mode],
+        customer: order.customer,
+        items: order.itemsSummary.split(/,\s*/).filter(Boolean).map((part) => {
+          const match = part.match(/^(\d+)x\s+(.+)$/);
+          return { qty: match ? Number(match[1]) : 1, name: match ? match[2] : part, details: [] };
+        }),
+        nextLabel: { PREPARANDO: "Levar para a chapa", "NA BRASA": "Marcar como pronto", PRONTO: "Entregar", ENTREGUE: undefined }[order.status],
+      })),
+    [liveOrders, stamps]
   );
 
   return (
@@ -1152,154 +1093,30 @@ export default function KobraTableBooking({
         ========================================== */}
         {activeTab === "dashboard" && (
           <div className="space-y-8">
-            {/* Telemetry KPI Row */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {[
-                {
-                  label: "Faturamento do Turno",
-                  val: `R$ ${priceInReais.format(totalRevenueToday)}`,
-                  sub: "+18.4% vs ontem",
-                  icon: TrendingUp,
-                  accent: "text-orange-400",
-                },
-                {
-                  label: "Comandas Ativas na Brasa",
-                  val: `${liveOrders.filter((o) => o.status !== "ENTREGUE").length} Pedidos`,
-                  sub: "Pedidos em andamento",
-                  icon: ChefHat,
-                  accent: "text-red-400",
-                },
-                {
-                  label: "Tempo Médio de Chapa",
-                  val: "13m 40s",
-                  sub: "Meta de preparo: até 18 min",
-                  icon: Timer,
-                  accent: "text-amber-400",
-                },
-                {
-                  label: "Valor médio por pedido",
-                  val: "R$ 89,40",
-                  sub: "Conversão de Adicionais: 74%",
-                  icon: Receipt,
-                  accent: "text-orange-500",
-                },
-              ].map((kpi, idx) => {
-                const Icon = kpi.icon;
-                return (
-                  <div
-                    key={idx}
-                    className="p-5 rounded-2xl bg-zinc-900/60 border border-zinc-800/90 flex items-start justify-between"
-                  >
-                    <div>
-                      <span className="text-[10px] font-mono uppercase tracking-widest text-zinc-500 block mb-1">
-                        {kpi.label}
-                      </span>
-                      <span className="text-2xl font-black text-white tracking-tight block">
-                        {kpi.val}
-                      </span>
-                      <span className={`text-[11px] font-mono ${kpi.accent} mt-1 block`}>
-                        {kpi.sub}
-                      </span>
-                    </div>
-                    <div className="w-10 h-10 rounded-xl bg-orange-500/10 border border-orange-500/20 flex items-center justify-center text-orange-400">
-                      <Icon className="w-5 h-5" />
-                    </div>
-                  </div>
-                );
-              })}
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => {
+                  soundRef.current?.playClick();
+                  setActiveTab("pos");
+                }}
+                className="px-4 py-2.5 rounded-xl bg-orange-500/15 border border-orange-500/40 text-orange-400 hover:bg-orange-500 hover:text-zinc-950 font-black text-xs uppercase tracking-wider transition-all flex items-center gap-2"
+              >
+                <Plus className="w-4 h-4" /> Lançar novo pedido
+              </button>
             </div>
-
-            {/* Live KDS Kanban / Order Queue */}
-            <div className="rounded-3xl bg-zinc-950/90 border border-zinc-800 p-6">
-              <div className="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-zinc-800">
-                <div>
-                  <h3 className="text-lg font-black uppercase tracking-tight text-white flex items-center gap-2">
-                    <ChefHat className="w-5 h-5 text-orange-500" />
-                    Pedidos na cozinha • Acompanhe o preparo
-                  </h3>
-                  <p className="text-xs text-zinc-400">
-                    Clique no botão de status de qualquer pedido para avançar a etapa na cozinha com alerta sonoro.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    soundRef.current?.playClick();
-                    setActiveTab("pos");
-                  }}
-                  className="px-4 py-2.5 rounded-xl bg-orange-500/15 border border-orange-500/40 text-orange-400 hover:bg-orange-500 hover:text-zinc-950 font-black text-xs uppercase tracking-wider transition-all flex items-center gap-2"
-                >
-                  <Plus className="w-4 h-4" /> Lançar Novo Pedido
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {liveOrders.map((order) => {
-                  const statusStyles = {
-                    PREPARANDO: "bg-amber-500/15 text-amber-400 border-amber-500/40",
-                    "NA BRASA": "bg-orange-500/20 text-orange-400 border-orange-500/50 animate-pulse",
-                    PRONTO: "bg-red-500/20 text-red-300 border-red-500/50",
-                    ENTREGUE: "bg-zinc-800 text-zinc-400 border-zinc-700",
-                  }[order.status];
-
-                  return (
-                    <motion.div
-                      layout
-                      key={order.id}
-                      className="p-5 rounded-2xl bg-zinc-900/70 border border-zinc-800/90 flex flex-col justify-between gap-4 hover:border-orange-500/40 transition-all"
-                    >
-                      <div>
-                        <div className="flex items-center justify-between gap-2 mb-3">
-                          <span className="font-mono text-xs font-black text-orange-400 bg-orange-500/10 px-2.5 py-1 rounded-lg border border-orange-500/20">
-                            #{order.id}
-                          </span>
-                          <span className="text-[10px] font-mono uppercase px-2.5 py-1 rounded-md bg-zinc-950 border border-zinc-800 text-zinc-300">
-                            {order.mode} • {order.createdAt}
-                          </span>
-                        </div>
-
-                        <div className="flex items-center gap-3 mb-3">
-                          <div className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 border border-zinc-700">
-                            <Image
-                              src={order.avatarImg}
-                              alt={order.customer}
-                              fill
-                              unoptimized
-                              className="object-cover"
-                            />
-                          </div>
-                          <div>
-                            <h4 className="text-sm font-black text-white uppercase">
-                              {order.customer}
-                            </h4>
-                            <p className="text-xs text-zinc-400 line-clamp-2">
-                              {order.itemsSummary}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="pt-3 border-t border-zinc-800/80 flex items-center justify-between gap-2">
-                        <div>
-                          <span className="text-[10px] font-mono text-zinc-500 block">TOTAL</span>
-                          <span className="text-sm font-black text-white">
-                            {order.total > 0 ? `R$ ${priceInReais.format(order.total)}` : "RESERVA"}
-                          </span>
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={() => cycleOrderStatus(order.id)}
-                          className={`px-3.5 py-2 rounded-xl border font-mono text-[11px] font-black uppercase tracking-wider flex items-center gap-1.5 transition-all ${statusStyles}`}
-                        >
-                          <span>{order.status}</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </motion.div>
-                  );
-                })}
-              </div>
+            <div
+              className="rounded-3xl bg-zinc-950/90 border border-zinc-800 p-6"
+              style={{
+                "--gestao-accent": "#f97316",
+                "--gestao-line": "rgba(255,255,255,.12)",
+                "--gestao-surface": "rgba(255,255,255,.03)",
+                "--gestao-ticket-bg": "rgba(24,24,27,.85)",
+                "--gestao-fullscreen-bg": "#070605",
+              } as React.CSSProperties}
+            >
+              <CozinhaView orders={kitchenOrders} columns={KITCHEN_COLUMNS} targetMinutes={18} demo
+                onAdvance={(order) => cycleOrderStatus(order.id)} />
             </div>
           </div>
         )}

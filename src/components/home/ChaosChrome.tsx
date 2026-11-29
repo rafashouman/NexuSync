@@ -3,7 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Menu, X, ChevronDown, Mail } from "lucide-react";
-import { siteNavigation, solutionPillars } from "@/data/siteNavigation";
+import { primaryLinks, siteNavigation, solutionPillars } from "@/data/siteNavigation";
 import { waLink } from "@/lib/site-config";
 import s from "./ControlledChaos.module.css";
 import c from "./Navigation.module.css";
@@ -62,16 +62,16 @@ export function ChaosHeader() {
       </div>
       <header className={s.header} onKeyDown={e => { if (e.key === "Escape") { close(); e.currentTarget.querySelectorAll("details[open]").forEach(node => node.removeAttribute("open")); } }}>
         <Link href="/" className={s.logo} aria-label="NexuSync - início"><Image src="/images/logo-text.png" width={517} height={91} sizes="165px" style={{ height: "auto" }} alt="NexuSync" priority /></Link>
-        <nav className={s.desktopNav} aria-label="Navegação principal">{siteNavigation.slice(0, 2).map(group => <details className={c.dropdown} key={group.title} name="navigation"><summary>{group.title === "Soluções" ? "Soluções" : "Produtos e exemplos"}<ChevronDown size={13} /></summary><div className={c.dropdownPanel}>{group.title === "Soluções"
-          ? solutionPillars.map((pillar, i) => <Fragment key={pillar.pillar}><span className={c.pillarLabel}>{`0${i + 1} · ${pillar.pillar}`}</span>{pillar.links.map(([label, href]) => <DropdownLink key={href} label={label} href={href} />)}</Fragment>)
-          : group.links.map(([label, href]) => <DropdownLink key={href} label={label} href={href} />)}</div></details>)}<Link href="/quem-somos">A NexuSync</Link></nav>
-        <Link className={s.navCta} href={contact}>Vamos conversar <ArrowUpRight size={18} /></Link>
+        <nav className={s.desktopNav} aria-label="Navegação principal"><Link href="/">Início</Link><details className={c.dropdown} name="navigation"><summary>Soluções<ChevronDown size={13} /></summary><div className={c.dropdownPanel}>
+          {solutionPillars.map((pillar, i) => <Fragment key={pillar.pillar}><span className={c.pillarLabel}>{`0${i + 1} · ${pillar.pillar}`}</span>{pillar.links.map(([label, href]) => <DropdownLink key={href} label={label} href={href} />)}</Fragment>)}</div></details>
+          {primaryLinks.map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}</nav>
+        <Link className={s.navCta} href={contact}>Quero meu negócio online <ArrowUpRight size={18} /></Link>
         <button ref={toggle} className={s.menuButton} onClick={() => setMenu(!menu)} aria-expanded={menu} aria-controls="home-menu" aria-label={menu ? "Fechar menu" : "Abrir menu"}>{menu ? <X /> : <Menu />}</button>
-        {menu && <nav id="home-menu" className={`${s.mobileNav} ${c.mobileMenu}`} aria-label="Navegação móvel">{siteNavigation.map(group => <div key={group.title}><span>{group.title}</span>{group.links.map(([label, href]) => <Link key={href} href={href} onClick={() => setMenu(false)}>{label}<ArrowUpRight size={13} /></Link>)}</div>)}<div className={s.mobileContacts}><a href={`mailto:${EMAIL}`} className={s.headerContactLink}><Mail size={14} aria-hidden="true" /><span>{EMAIL}</span></a><a href={WA_HREF} target="_blank" rel="noopener noreferrer" className={s.headerContactLink}><WhatsAppIcon size={14} /><span>{WA_DISPLAY}</span></a></div><Link href={contact} onClick={() => setMenu(false)}>Vamos conversar <ArrowUpRight size={16} /></Link></nav>}
+        {menu && <nav id="home-menu" className={`${s.mobileNav} ${c.mobileMenu}`} aria-label="Navegação móvel">{siteNavigation.map(group => <div key={group.title}><span>{group.title}</span>{group.links.map(([label, href]) => <Link key={href} href={href} onClick={() => setMenu(false)}>{label}<ArrowUpRight size={13} /></Link>)}</div>)}<div className={s.mobileContacts}><a href={`mailto:${EMAIL}`} className={s.headerContactLink}><Mail size={14} aria-hidden="true" /><span>{EMAIL}</span></a><a href={WA_HREF} target="_blank" rel="noopener noreferrer" className={s.headerContactLink}><WhatsAppIcon size={14} /><span>{WA_DISPLAY}</span></a></div><Link href={contact} onClick={() => setMenu(false)}>Quero meu negócio online <ArrowUpRight size={16} /></Link></nav>}
       </header>
     </div>
   </div>;
 }
 export function ChaosFooter() {
-  return <div className={s.home}><footer className={c.footer}><div className={c.footerTop}><div className={c.brand}><Link href="/" aria-label="NexuSync - início"><Image src="/images/logo-text.png" width={517} height={91} sizes="145px" style={{ width: 145, height: "auto" }} alt="NexuSync" /></Link><p>Design, tecnologia e novas possibilidades.<br />Sua próxima conexão começa aqui.</p><a href="mailto:contato@nexusync.online">contato@nexusync.online</a></div>{siteNavigation.map(group => <nav key={group.title} aria-label={group.title}><h2>{group.title}</h2>{group.links.map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}</nav>)}</div><div className={c.footerBottom}><span>© NexuSync</span><span>Ideias com personalidade. Projetos com direção.</span><Link href="/contato">Vamos criar juntos ↗</Link></div></footer></div>;
+  return <div className={s.home}><footer className={c.footer}><div className={c.footerTop}><div className={c.brand}><Link href="/" aria-label="NexuSync - início"><Image src="/images/logo-text.png" width={517} height={91} sizes="145px" style={{ width: 145, height: "auto" }} alt="NexuSync" /></Link><p>Tecnologia para quem vive do comércio.<br />Toda loja merece estar acesa.</p><a href="mailto:contato@nexusync.online">contato@nexusync.online</a></div>{siteNavigation.map(group => <nav key={group.title} aria-label={group.title}><h2>{group.title}</h2>{group.links.map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}</nav>)}</div><div className={c.footerBottom}><span>© NexuSync</span><span>Sua marca. Seu espaço. Seu negócio.</span><Link href="/contato">Quero meu negócio online ↗</Link></div></footer></div>;
 }

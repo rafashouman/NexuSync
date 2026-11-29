@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { Fragment, useEffect, useRef, useState } from "react";
-import { siteNavigation, solutionPillars } from "@/data/siteNavigation";
+import { primaryLinks, siteNavigation, solutionPillars } from "@/data/siteNavigation";
 import { ArrowIcon } from "./icons";
 import s from "./rua.module.css";
 
-// Same menu as the inner pages (Soluções · Produtos e exemplos · A NexuSync), without framer-motion or lucide:
-// native <details> dropdowns, so the home stays light. The home itself only tells the story.
-const products = siteNavigation[1].links;
-const about = siteNavigation[2].links.filter(([, href]) => !href.startsWith("/#"));
+// Same menu as the inner pages (Início · Soluções · Plataforma · Apps · Projetos), without framer-motion or lucide:
+// a native <details> dropdown, so the home stays light. The home itself only tells the story.
+const platform = siteNavigation[1].links;
+const about = siteNavigation[2].links;
 
 function Chevron() {
   return (
@@ -69,13 +69,7 @@ export function RuaNav() {
             ))}
           </div>
         </details>
-        <details className={s.drop} name="rua-nav">
-          <summary>Produtos e exemplos <Chevron /></summary>
-          <div className={s.dropPanel}>
-            {products.map(([label, href]) => <Item key={href} label={label} href={href} onPick={closeAll} />)}
-          </div>
-        </details>
-        <Link className={s.navPlain} href="/quem-somos">A NexuSync</Link>
+        {primaryLinks.map(([label, href]) => <Link key={href} className={s.navPlain} href={href}>{label}</Link>)}
       </nav>
 
       <button ref={toggle} type="button" className={s.menuBtn} aria-expanded={open} aria-controls="rua-menu"
@@ -89,8 +83,8 @@ export function RuaNav() {
             {solutionPillars.flatMap((p) => p.links).map(([label, href]) => <Item key={href} label={label} href={href} onPick={closeAll} />)}
           </div>
           <div>
-            <span className={s.dropLabel}>Produtos e exemplos</span>
-            {products.map(([label, href]) => <Item key={href} label={label} href={href} onPick={closeAll} />)}
+            <span className={s.dropLabel}>Plataforma e apps</span>
+            {platform.map(([label, href]) => <Item key={href} label={label} href={href} onPick={closeAll} />)}
           </div>
           <div>
             <span className={s.dropLabel}>A NexuSync</span>

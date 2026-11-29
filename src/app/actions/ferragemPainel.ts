@@ -5,6 +5,11 @@ import { headers } from "next/headers";
 import { NOTE_PANEL_MAX, ORDER_STATUSES, type OrderMode, type OrderStatus } from "@/components/ferragem/order-status";
 import { checkCredentials, endSession, hasSession, startSession } from "@/lib/ferragem-auth";
 import { getDb } from "@/lib/mongodb";
+import { updateTag } from "next/cache";
+import { fromInput, type AdminProduct, type FieldErrors, type ProductInput } from "@/components/ferragem/product-form";
+import { CATALOG_TAG, adminSkus, listAdminProducts, saveAdminProduct, setAdminProductActive } from "@/lib/ferragem-catalog";
+import type { StockResult, StockSnapshot } from "@/components/gestao/model";
+import { applyOrderToStock, moveStock, readStock, setStockMin } from "@/lib/gestao-stock";
 
 const MAX_FAILURES = 5;
 const FAILURE_WINDOW_MS = 5 * 60 * 1000;
@@ -12,6 +17,9 @@ const LIST_LIMIT = 300;
 const COLLECTION = "ferragem_pedidos";
 
 const failures = new Map<string, number[]>();
+const STOCK_BASE = "ferragem";
+/** Situação em que a venda se concretiza e o estoque dá baixa. */
+const SOLD: OrderStatus = "entregue";
 
 export type PanelOrder = {
   id: string;
@@ -92,10 +100,74 @@ export async function setFerragemOrderStatus(id: string, status: OrderStatus): P
   if (!(await hasSession())) return "expirou";
   if (typeof id !== "string" || !ObjectId.isValid(id) || !ORDER_STATUSES.includes(status)) return "sumiu";
   const db = await getDb();
+  const _id = new ObjectId(id);
   const result = await db
     .collection(COLLECTION)
-    .updateOne({ _id: new ObjectId(id) }, { $set: { status }, $push: { history: { status, at: new Date() } } } as never);
-  return result.matchedCount ? "ok" : "sumiu";
+    .updateOne({ _id }, { $set: { status }, $push: { history: { status, at: new Date() } } } as never);
+  if (!result.matchedCount) return "sumiu";
+  await syncOrderStock(_id, status);
+  return "ok";
+}
+
+/** Entregue: baixa no estoque. Saiu de entregue (correção): devolve. `stockApplied` evita repetir. */
+async function syncOrderStock(_id: ObjectId, status: OrderStatus) {
+  const db = await getDb();
+  const sold = status === SOLD;
+  const doc = await db.collection(COLLECTION).findOneAndUpdate(
+    { _id, stockApplied: sold ? { $ne: true } : true },
+    { $set: { stockApplied: sold } },
+  );
+  if (!doc) return;
+  const items = ((doc.items ?? []) as { sku?: string; qty: number }[]).map((item) => ({ key: String(item.sku ?? ""), qty: item.qty }));
+  await applyOrderToStock(STOCK_BASE, items, sold ? -1 : 1, `Pedido ${doc.code}${sold ? "" : " (estorno)"}`);
+}
+
+export async function listFerragemStock(): Promise<StockSnapshot | null> {
+  if (!(await hasSession())) return null;
+  return readStock(STOCK_BASE);
+}
+
+export async function moveFerragemStock(key: string, delta: number, reason: string): Promise<StockResult> {
+  if (!(await hasSession())) return "expirou";
+  return moveStock(STOCK_BASE, await adminSkus(), key, delta, reason);
+}
+
+export async function setFerragemStockMin(key: string, min: number): Promise<StockResult> {
+  if (!(await hasSession())) return "expirou";
+  return setStockMin(STOCK_BASE, await adminSkus(), key, min);
+}
+
+// ---------- produtos (catálogo do dono) ----------
+
+export async function listFerragemProducts(): Promise<AdminProduct[] | null> {
+  if (!(await hasSession())) return null;
+  return listAdminProducts();
+}
+
+export type ProductSaveResult =
+  | { ok: true }
+  | { ok: false; reason: "expirou" | "sumiu" | "erro"; errors?: FieldErrors; message?: string };
+
+/** Cria ou atualiza um produto. Ao salvar, a loja passa a mostrar a mudança na próxima visita. */
+export async function saveFerragemProduct(input: ProductInput, isNew: boolean): Promise<ProductSaveResult> {
+  if (!(await hasSession())) return { ok: false, reason: "expirou" };
+  if (!input || typeof input !== "object") return { ok: false, reason: "erro", message: "Formulário inválido." };
+  const { product, errors } = fromInput(input);
+  if (!product) return { ok: false, reason: "erro", errors };
+  const result = await saveAdminProduct(product, Boolean(isNew));
+  if (result === "slug-em-uso") return { ok: false, reason: "erro", errors: { slug: "Já existe um produto com esse link." } };
+  if (result === "sku-em-uso") return { ok: false, reason: "erro", errors: { sku: "Já existe um produto com esse código." } };
+  if (result === "sumiu") return { ok: false, reason: "sumiu" };
+  updateTag(CATALOG_TAG);
+  return { ok: true };
+}
+
+export async function setFerragemProductActive(slug: string, active: boolean): Promise<PanelResult> {
+  if (!(await hasSession())) return "expirou";
+  if (typeof slug !== "string" || typeof active !== "boolean") return "sumiu";
+  if (!(await setAdminProductActive(slug, active))) return "sumiu";
+  updateTag(CATALOG_TAG);
+  return "ok";
 }
 
 /** Anotação interna da loja (o que está pendente, combinado com o cliente…). O cliente não vê. */

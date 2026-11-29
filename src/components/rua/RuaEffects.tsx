@@ -12,7 +12,7 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
 const ramp = (v: number, a: number, b: number) => clamp((v - a) / (b - a));
 const byId = (id: string) => document.getElementById(id);
 
-/** Scroll-driven DOM effects of the home: smooth scroll, method steps, drill, receipt and timer. */
+/** Scroll-driven DOM effects of the home: smooth scroll, method steps, drill and receipt. */
 export function RuaEffects() {
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -135,17 +135,8 @@ export function RuaEffects() {
     };
     raf = requestAnimationFrame(loop);
 
-    const started = Date.now();
-    const timerEl = byId("rua-timer");
-    const timer = setInterval(() => {
-      if (!timerEl) return;
-      const secs = Math.floor((Date.now() - started) / 1000);
-      timerEl.textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`;
-    }, 1000);
-
     return () => {
       cancelAnimationFrame(raf);
-      clearInterval(timer);
       floorsIO?.disconnect();
       methodResize?.disconnect();
       window.removeEventListener("resize", measureMethod);

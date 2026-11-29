@@ -56,6 +56,7 @@ export function PitangaStore({ productId, compact = false }: Props) {
         <div className={s.ownerBar} role="status">
           <p><b>Modo dona.</b> Troque um preço ou marque uma peça como esgotada. Fica salvo só neste navegador.</p>
           <button type="button" onClick={resetVitrine}>Desfazer mudanças</button>
+          <Link href={`${STORE.path}/painel`}>Estoque e resultados</Link>
         </div>
       )}
 

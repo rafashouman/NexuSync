@@ -2,7 +2,7 @@
 
 /** Carrinho guardado no navegador do cliente. Sem armazenamento disponível, vale só enquanto a página está aberta. */
 import { useSyncExternalStore } from "react";
-import { ADDRESS_MAX, MAX_QTY, NOTE_MAX, getProduct, type Delivery } from "./catalog-data";
+import { ADDRESS_MAX, MAX_QTY, NOTE_MAX, type Delivery } from "./catalog-data";
 
 export { ADDRESS_MAX, MAX_QTY, NOTE_MAX };
 
@@ -36,13 +36,13 @@ const listeners = new Set<() => void>();
 
 const validQty = (qty: unknown): qty is number => typeof qty === "number" && Number.isInteger(qty) && qty >= 1 && qty <= MAX_QTY;
 
-/** Descarta o que estiver inválido ou não existir mais no catálogo. */
+/** Descarta o que estiver inválido. Produto que saiu do catálogo some na tela do carrinho (que conhece o catálogo atual). */
 function read(): Cart {
   try {
     const data = JSON.parse(localStorage.getItem(KEY) ?? "null");
     const found = new Map<string, number>();
     for (const item of Array.isArray(data?.items) ? data.items : []) {
-      if (typeof item?.slug === "string" && getProduct(item.slug) && validQty(item.qty)) found.set(item.slug, item.qty);
+      if (typeof item?.slug === "string" && /^[a-z0-9-]{1,80}$/.test(item.slug) && validQty(item.qty)) found.set(item.slug, item.qty);
     }
     return {
       items: [...found].map(([slug, qty]) => ({ slug, qty })),

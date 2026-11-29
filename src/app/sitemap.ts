@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
 
 import { appCatalog } from "@/data/appCatalog";
-import { COMMERCE_PATH } from "@/data/commercialRoutes";
+import { COMMERCE_PATH, PLATFORM_PATH, PROJECTS_PATH, SOLUTION_PATHS } from "@/data/commercialRoutes";
 
 /** Only canonical commercial pages belong in the sitemap; old service URLs redirect. */
-const servicePaths = [COMMERCE_PATH, "/vitrine-18", "/apps"];
+const servicePaths = [COMMERCE_PATH, ...Object.values(SOLUTION_PATHS), PLATFORM_PATH, "/vitrine-18", "/apps"];
 
 /** Template demos use fictional brands: they stay out of the sitemap so search focuses on the pages that sell.
  *  /templates (the gallery) and /templates/cyber-oregon (indexed on purpose) are listed by hand below. */
@@ -13,6 +13,7 @@ const isTemplateDemo = (path: string) => path.startsWith("/templates/");
 const publicPaths = [...new Set([
   "/",
   ...servicePaths,
+  PROJECTS_PATH,
   "/quem-somos",
   "/contato",
   "/arcsync",

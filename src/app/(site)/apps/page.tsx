@@ -4,16 +4,16 @@ import { breadcrumbs, serviceSchema } from "@/lib/seo";
 import { nexuSyncMetadata } from "@/lib/site-metadata";
 
 const path = "/apps";
-const title = "Sistemas Web e Automações para Pequenas Empresas | NexuSync";
-const description = "Organize agendamentos, pedidos e tarefas com sistemas web e automações criados para a rotina do seu negócio. Veja exemplos e solicite uma proposta.";
+const title = "Aplicativos para Pequenos Comércios: Agenda, Gestão e Campanhas | NexuSync";
+const description = "Agenda online, painel de gestão, WhatsApp com CRM e campanhas gamificadas para pequenos comércios. Ferramentas para vender, organizar e crescer.";
 
 export const metadata = nexuSyncMetadata({ title, description, path });
 
 export default function Page() {
   return (
     <>
-      <JsonLd data={serviceSchema({ name: "Aplicativos e automações", path, serviceType: "Sistemas web e automações para pequenas empresas", description })} />
-      <JsonLd data={breadcrumbs(["Aplicativos e automações", path])} />
+      <JsonLd data={serviceSchema({ name: "Aplicativos NexuSync", path, serviceType: "Aplicativos de gestão, atendimento e campanhas para pequenos comércios", description })} />
+      <JsonLd data={breadcrumbs(["Aplicativos", path])} />
       <AppsPage />
     </>
   );

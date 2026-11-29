@@ -5,13 +5,14 @@ import Link from "next/link";
 import { Check, CircleCheckBig, LocateFixed, MapPin, MessageCircle, Store, Truck, Weight } from "lucide-react";
 import { sendFerragemOrder } from "@/app/actions/ferragemPedidos";
 import {
-  PRODUCTS, STORE, deliveryErrors, freightFor, getProduct, installmentText, mapsLink, money, orderMessage, productPath, storeWhatsApp,
+  STORE, deliveryErrors, freightFor, installmentText, mapsLink, money, orderMessage, productPath, storeWhatsApp,
 } from "./catalog-data";
 import { ADDRESS_MAX, NOTE_MAX, clearCart, setDelivery, setNote, setQuantity, useCart, useHydrated } from "./cart-store";
 import { ProductArt } from "./ProductArt";
 import { ProductRow } from "./ProductRow";
 import { QuantityStepper } from "./QuantityStepper";
 import { forCart } from "./suggestions";
+import { useCatalog } from "./catalog-context";
 import s from "./ferragem.module.css";
 
 type Locating = "idle" | "busy" | "denied" | "unavailable";
@@ -26,7 +27,12 @@ export function CartView() {
   const [website, setWebsite] = useState("");
   const [done, setDone] = useState<{ code?: string; url: string; error?: string; opened: boolean } | null>(null);
   const attempt = useRef<{ id: string; key: string } | null>(null);
-  const lines = items.map((item) => ({ product: getProduct(item.slug)!, qty: item.qty }));
+  const catalog = useCatalog();
+  // Produto desativado ou removido pela loja some do carrinho em vez de quebrar a página.
+  const lines = items.flatMap((item) => {
+    const product = catalog.find((entry) => entry.slug === item.slug);
+    return product ? [{ product, qty: item.qty }] : [];
+  });
 
   if (!hydrated) {
     return (
@@ -66,7 +72,7 @@ export function CartView() {
           <p>Adicione produtos do catálogo e envie tudo de uma vez para a loja.</p>
           <Link href={STORE.basePath} className={s.primary}>Ver o catálogo</Link>
         </div>
-        <ProductRow id="destaques" title="Destaques do catálogo" products={PRODUCTS.filter((product) => product.badge).slice(0, 4)} />
+        <ProductRow id="destaques" title="Destaques do catálogo" products={catalog.filter((product) => product.badge).slice(0, 4)} />
       </>
     );
   }
@@ -362,7 +368,7 @@ export function CartView() {
         </section>
       </div>
 
-      <ProductRow id="complete" title="Complete o seu pedido" products={forCart(items.map((item) => item.slug))} />
+      <ProductRow id="complete" title="Complete o seu pedido" products={forCart(lines.map((line) => line.product.slug), catalog)} />
     </>
   );
 }

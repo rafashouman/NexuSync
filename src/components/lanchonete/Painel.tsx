@@ -8,15 +8,25 @@ import {
   loginLanchonete,
   logoutLanchonete,
   setLanchoneteOrderStatus,
+  listLanchoneteStock,
+  moveLanchoneteStock,
+  setLanchoneteStockMin,
   type PanelOrder,
   type PanelResult,
 } from "@/app/actions/lanchonetePainel";
-import { STORE, money } from "./menu-data";
+import { EstoqueView } from "@/components/gestao/EstoqueView";
+import { CozinhaView, type KitchenColumn, type KitchenOrder } from "@/components/gestao/CozinhaView";
+import { FOOD_TABS, GestaoTabs, type GestaoTab } from "@/components/gestao/GestaoTabs";
+import type { ResultOrder, StockAdapter, StockProduct } from "@/components/gestao/model";
+import { InsightsOverlay } from "@/components/gestao/InsightsView";
+import { ResultadosView } from "@/components/gestao/ResultadosView";
+import { CATEGORIES, ITEMS, STORE, money } from "./menu-data";
 import { isOpen, nextStep, statusLabel, type OrderStatus } from "./order-status";
 import s from "./lanchonete.module.css";
 import p from "./painel.module.css";
 
 const REFRESH_MS = 20_000;
+const KITCHEN_REFRESH_MS = 8_000;
 const TIME_ZONE = "America/Sao_Paulo";
 
 const FILTERS = [
@@ -27,6 +37,36 @@ const FILTERS = [
 ] as const;
 
 type FilterId = (typeof FILTERS)[number]["id"];
+
+const stockAdapter: StockAdapter = { load: listLanchoneteStock, move: moveLanchoneteStock, setMin: setLanchoneteStockMin };
+const categoryName = new Map(CATEGORIES.map((category) => [category.slug, category.name]));
+const stockProducts: StockProduct[] = ITEMS.map((item) => ({ key: item.slug, name: item.name, group: categoryName.get(item.category) ?? item.category }));
+
+const KITCHEN_COLUMNS: KitchenColumn[] = [
+  { id: "novo", label: "Novos", statuses: ["novo"] },
+  { id: "preparo", label: "Em preparo", statuses: ["preparo"] },
+  { id: "saiu", label: "Prontos / saiu", statuses: ["saiu"] },
+];
+
+const toKitchen = (orders: readonly PanelOrder[]): KitchenOrder[] => orders.filter((order) => isOpen(order.status)).map((order) => ({
+  id: order.id,
+  code: order.code,
+  createdAt: order.createdAt,
+  status: order.status,
+  mode: order.customer.mode === "entrega" ? "Entrega" : "Retirada",
+  customer: order.customer.name,
+  items: order.items.map((item) => ({ qty: item.qty, name: item.name, details: item.details })),
+  note: order.customer.note || undefined,
+  nextLabel: nextStep(order.status, order.customer.mode)?.label,
+}));
+
+const toResults = (orders: readonly PanelOrder[]): ResultOrder[] => orders.map((order) => ({
+  at: order.createdAt,
+  total: order.total,
+  state: order.status === "concluido" ? "concluido" : order.status === "cancelado" ? "cancelado" : "aberto",
+  channel: order.customer.mode === "entrega" ? "Entrega" : "Retirada",
+  items: order.items.map((item) => ({ key: item.key, name: item.name, qty: item.qty, total: item.total })),
+}));
 
 const dayOf = (time: number) => new Date(time).toLocaleDateString("pt-BR", { timeZone: TIME_ZONE });
 const whenOf = (time: number) =>
@@ -42,6 +82,8 @@ function customerWhatsApp(order: PanelOrder) {
 
 export function Painel() {
   const [view, setView] = useState<"abrindo" | "login" | "pedidos">("abrindo");
+  const [tab, setTab] = useState<GestaoTab>("pedidos");
+  const [insights, setInsights] = useState(false);
   const [orders, setOrders] = useState<PanelOrder[] | null>(null);
   const [updatedAt, setUpdatedAt] = useState(0);
   const [filter, setFilter] = useState<FilterId>("abertos");
@@ -94,13 +136,14 @@ export function Painel() {
     const refresh = () => {
       if (document.visibilityState === "visible") load();
     };
-    const timer = window.setInterval(refresh, REFRESH_MS);
+    // Na cozinha, pedido novo precisa aparecer rápido.
+    const timer = window.setInterval(refresh, tab === "cozinha" ? KITCHEN_REFRESH_MS : REFRESH_MS);
     document.addEventListener("visibilitychange", refresh);
     return () => {
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", refresh);
     };
-  }, [view, load]);
+  }, [view, load, tab]);
 
   async function login(event: FormEvent) {
     event.preventDefault();
@@ -195,7 +238,7 @@ export function Painel() {
     <div className={p.panel}>
       <div className={p.head}>
         <div>
-          <h1 className={s.pageTitle}>Painel de pedidos</h1>
+          <h1 className={s.pageTitle}>Painel da lanchonete</h1>
           {orders && (
             <p className={p.today}>
               Hoje: {today.length} {today.length === 1 ? "pedido" : "pedidos"}, {money(todayTotal)}
@@ -210,6 +253,25 @@ export function Painel() {
         </div>
       </div>
 
+      <GestaoTabs value={tab} onChange={setTab} tabs={FOOD_TABS} />
+
+      {tab === "cozinha" && (
+        <CozinhaView orders={toKitchen(all)} columns={KITCHEN_COLUMNS} busyId={busy} notice={notice}
+          onAdvance={(kitchenOrder) => {
+            const order = all.find((item) => item.id === kitchenOrder.id);
+            const step = order && nextStep(order.status, order.customer.mode);
+            if (order && step) void move(order, step.to);
+          }} />
+      )}
+      {tab === "estoque" && <EstoqueView products={stockProducts} adapter={stockAdapter} onExpired={() => toLogin("Sua sessão terminou. Entre de novo.")} />}
+      {tab === "resultados" && <ResultadosView orders={toResults(all)} source={`Pedidos registrados no cardápio (até os ${all.length} mais recentes).`} onOpenInsights={() => setInsights(true)} />}
+      {insights && (
+        <InsightsOverlay orders={toResults(all)} storeName={STORE.name} onClose={() => setInsights(false)} stockAdapter={stockAdapter}
+          products={ITEMS.map((item) => ({ key: item.slug, name: item.name }))}
+          source={`Pedidos do cardápio (até os ${all.length} mais recentes). Cancelados não entram.`} />
+      )}
+
+      {tab === "pedidos" && <>
       <div className={p.filters} role="group" aria-label="Filtrar pedidos">
         {FILTERS.map((option) => (
           <button key={option.id} type="button" aria-pressed={filter === option.id} onClick={() => setFilter(option.id)}>
@@ -302,6 +364,7 @@ export function Painel() {
           );
         })}
       </ul>
+      </>}
     </div>
   );
 }

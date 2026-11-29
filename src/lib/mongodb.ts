@@ -2,7 +2,7 @@ import "server-only";
 
 import { MongoClient, type Db } from "mongodb";
 
-const LEAD_COLLECTIONS = ["leads", "pilot_leads", "tarot_leads", "daemon_runs", "quote_requests", "lanchonete_pedidos", "ferragem_pedidos", "luzinete_agendamentos"];
+const LEAD_COLLECTIONS = ["leads", "pilot_leads", "tarot_leads", "daemon_runs", "quote_requests", "lanchonete_pedidos", "ferragem_pedidos", "luzinete_agendamentos", "salao_agendamentos"];
 
 type MongoGlobal = typeof globalThis & {
   __nexusyncMongo?: Promise<Db>;
@@ -40,6 +40,11 @@ async function connect(): Promise<Db> {
     db.collection("lanchonete_pedidos").createIndex({ createdAt: -1 }),
     db.collection("ferragem_pedidos").createIndex({ requestId: 1 }, { unique: true }),
     db.collection("ferragem_pedidos").createIndex({ createdAt: -1 }),
+    db.collection("salao_agendamentos").createIndex({ resource: 1, date: 1, active: 1 }),
+    db.collection("salao_agendamentos").createIndex({ requestId: 1 }, { unique: true }),
+    // Catálogo do dono: código (SKU) único, que é a chave do estoque; ordem da lista do painel.
+    db.collection("ferragem_produtos").createIndex({ sku: 1 }, { unique: true }),
+    db.collection("ferragem_produtos").createIndex({ active: 1, position: 1 }),
     // Um horário só pode ter uma reserva ativa.
     db.collection("luzinete_agendamentos").createIndex(
       { date: 1, time: 1 },
