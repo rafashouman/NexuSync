@@ -24,8 +24,8 @@ export default function ContatoPage() {
         <div className={`${r.wrap} ${r.pad} ${s.heroPlainGrid}`}>
           <div>
             <p className={r.eyebrow}>Contato e orçamento · NexuSync</p>
-            <h1>Seu próximo projeto <span className={r.hi}>começa com uma conversa.</span></h1>
-            <p className={r.lead}>Escolha o assunto, conte o que precisa e fale com a gente pelo canal que preferir: formulário, e-mail ou WhatsApp.</p>
+            <h1>Seu comércio online <span className={r.hi}>começa com uma conversa.</span></h1>
+            <p className={r.lead}>Catálogo, cardápio ou loja virtual: conte como você vende e o que precisa facilitar. Fale pelo formulário, e-mail ou WhatsApp.</p>
             <div className={r.ctas}>
               <Cta href="#orcamento">Conte sua ideia</Cta>
               <a className={`${r.btn} ${r.btnLine}`} href={`https://wa.me/${WA_NUMBER}`} target="_blank" rel="noopener noreferrer">

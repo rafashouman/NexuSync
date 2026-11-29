@@ -1,19 +1,10 @@
 import { designPlans } from "@/data/designPlans";
-import { sitePlans, vitrine18 } from "@/data/sitePlans";
+import { vitrine18 } from "@/data/sitePlans";
 import { waLink } from "@/lib/site-config";
 
 /** Copy aprovada da página de oferta da Vitrine 18 (28/11/2026). Preços vêm de src/data. */
 
-const plan = (name: string) => {
-  const found = sitePlans.find((p) => p.name === name);
-  if (!found) throw new Error(`Plano ${name} não encontrado em sitePlans.ts`);
-  return found;
-};
-
 export const offer = vitrine18;
-export const go = plan("Go");
-export const presence = plan("Presence");
-export const pulse = plan("Pulse");
 export const designStarter = designPlans.find((p) => p.name === "Design Starter")!;
 
 export const orderHref = waLink(vitrine18.waMessage);
@@ -87,9 +78,9 @@ export const objections = [
 ] as const;
 
 export const ladder = [
-  { name: "Catálogo Completo", price: go.price, from: true, text: `Sacola com vários itens, categorias e busca, preço de/por e parcelado. Se subir até o mês ${vitrine18.hostingMonths}, os R$ ${vitrine18.price} da vitrine viram crédito.` },
-  { name: presence.name, price: presence.price, from: false, text: "Várias páginas, catálogo completo e a história da loja." },
-  { name: pulse.name, price: pulse.price, from: false, text: "Loja com pagamento online e frete." },
+  { name: "Catálogo Completo", href: "/solucoes#catalogo", text: `Mais produtos, categorias e busca. Se subir até o mês ${vitrine18.hostingMonths}, os R$ ${vitrine18.price} da vitrine viram crédito na implantação. Volume, recursos e continuidade são definidos na proposta.` },
+  { name: "Loja virtual", href: "/solucoes#loja-virtual", text: "Carrinho, pagamento online e entrega conforme sua operação. Implantação e mensalidade definidas na proposta." },
+  { name: "Design e divulgação", href: "/solucoes#complementos", text: "Peças, vídeos e campanhas para levar clientes até a vitrine que você já tem. Complementos combinados conforme o momento da loja." },
 ] as const;
 
 export const faqs: readonly (readonly [string, string])[] = [

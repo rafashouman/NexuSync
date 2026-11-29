@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { commercialRedirects } from "./src/data/commercialRoutes";
 
 const nextConfig: NextConfig = {
   output: "standalone",
@@ -17,6 +18,7 @@ const nextConfig: NextConfig = {
         permanent: true,
       })),
       { source: "/sistemas-e-automacoes", destination: "/apps", permanent: true },
+      ...commercialRedirects.map((route) => ({ ...route, permanent: true })),
     ];
   },
   experimental: {

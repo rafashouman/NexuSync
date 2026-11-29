@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import { trackAnalyticsEvent } from "@/lib/analytics";
+import { methodProgress, methodStep } from "./journey";
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -15,9 +16,13 @@ const byId = (id: string) => document.getElementById(id);
 export function RuaEffects() {
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const lenis = reduce ? null : new Lenis({ lerp: 0.085, smoothWheel: true, autoRaf: true, anchors: { offset: -40, duration: 1.8 } });
+    const lenis = reduce ? null : new Lenis({ lerp: 0.12, smoothWheel: true, autoRaf: true, anchors: { offset: -88, duration: 1.1 } });
 
     const track = byId("rua-track");
+    const sticky = byId("rua-method-stick");
+    const panel = byId("rua-method-panel");
+    const counter = byId("rua-method-counter");
+    const header = document.querySelector<HTMLElement>("[data-rua-root] > header");
     const step = byId("rua-step");
     const segs = Array.from(byId("rua-segs")?.children ?? []);
     const phases = Array.from(byId("rua-phases")?.children ?? []);
@@ -33,20 +38,38 @@ export function RuaEffects() {
     let lastStep = -1;
     let methodReported = false;
 
+    function measureMethod() {
+      if (!track || !panel || !counter) return;
+      const inset = Math.ceil((header?.getBoundingClientRect().bottom ?? 76) + 12);
+      // The counter is out of flow in the static layout, but its measured height is still available.
+      const expandedHeight = panel.getBoundingClientRect().height +
+        (track.dataset.scroll === "true" ? 0 : counter.getBoundingClientRect().height);
+      const fits = !reduce && expandedHeight <= window.innerHeight - inset - 24;
+      track.style.setProperty("--method-top", `${inset}px`);
+      track.dataset.inset = String(inset);
+      track.dataset.scroll = String(fits);
+      lastStep = -1;
+    }
+    measureMethod();
+    const methodResize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measureMethod);
+    [panel, counter, header].forEach((el) => { if (el) methodResize?.observe(el); });
+    window.addEventListener("resize", measureMethod);
+
     function method() {
-      if (!track || !step) return;
+      if (!track || !step || !phases.length) return;
       const r = track.getBoundingClientRect();
-      const p = clamp(-r.top / Math.max(1, r.height - window.innerHeight));
-      const n = Math.min(4, 1 + Math.floor(p * 4));
-      if (n === lastStep) return;
-      lastStep = n;
-      if (n === 4 && !methodReported) {
+      const pinned = track.dataset.scroll === "true";
+      const p = methodProgress(r.top, r.height, window.innerHeight, pinned ? sticky?.offsetHeight : undefined, Number(track.dataset.inset));
+      const n = pinned ? methodStep(p, phases.length) : phases.length;
+      if (p >= 1 && !methodReported) {
         methodReported = true;
         trackAnalyticsEvent({ eventName: "home_method_complete" });
       }
+      if (n === lastStep) return;
+      lastStep = n;
       step.textContent = String(n);
       segs.forEach((seg, i) => seg.setAttribute("data-on", String(i < n)));
-      phases.forEach((li, i) => li.setAttribute("data-state", i === n - 1 ? "on" : i < n - 1 ? "done" : "off"));
+      phases.forEach((li, i) => li.setAttribute("data-state", !pinned || i === n - 1 ? "on" : i < n - 1 ? "done" : "off"));
     }
 
     function printReceipt() {
@@ -124,6 +147,11 @@ export function RuaEffects() {
       cancelAnimationFrame(raf);
       clearInterval(timer);
       floorsIO?.disconnect();
+      methodResize?.disconnect();
+      window.removeEventListener("resize", measureMethod);
+      track?.removeAttribute("data-scroll");
+      track?.removeAttribute("data-inset");
+      track?.style.removeProperty("--method-top");
       lenis?.destroy();
     };
   }, []);

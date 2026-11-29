@@ -14,7 +14,7 @@ export default function Page() {
   return (
     <>
       <JsonLd data={serviceSchema({ name: "Vitrine 18: catálogo online com pedido no WhatsApp", path, serviceType: "Criação de catálogo online", description })} />
-      <JsonLd data={breadcrumbs(["Lojas virtuais e catálogos", "/lojas-virtuais"], ["Vitrine 18", path])} />
+      <JsonLd data={breadcrumbs(["Soluções para o comércio", "/solucoes"], ["Vitrine 18", path])} />
       <JsonLd data={faqSchema(faqs)} />
       <Vitrine18Page />
     </>

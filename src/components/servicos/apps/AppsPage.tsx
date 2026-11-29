@@ -174,7 +174,7 @@ export default function AppsPage() {
           <p className={`${r.lead} ${s.finalLead}`}>Tem uma rotina que precisa melhorar? Conte como ela funciona.</p>
           <div className={r.ctas}>
             <Cta href={quote}>Pedir minha proposta</Cta>
-            <Cta href="/criacao-de-sites" line>Ver criação de sites</Cta>
+            <Cta href="/solucoes" line>Conhecer as soluções para o comércio</Cta>
           </div>
         </div>
       </section>

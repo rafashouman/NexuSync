@@ -241,7 +241,7 @@
 }
 .ladder h3 { margin: 0; font-size: 20px; }
 .ladderPrice { margin: 6px 0 10px; font: 600 15px/1 var(--mono); color: var(--amber); }
-.ladder p:last-child { margin: 0; color: var(--mute); font-size: 15px; }
+.ladder p:not(.ladderPrice) { margin: 0; color: var(--mute); font-size: 15px; }
 
 /* ---------- 10 e 12 ---------- */
 .who h2 { max-width: 22ch; }

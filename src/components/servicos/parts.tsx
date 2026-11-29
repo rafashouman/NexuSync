@@ -15,7 +15,7 @@ export function Cta({ href, children, line }: { href: string; children: React.Re
 
 export type StoryStep = { tag: string; title: string; text: string; get: readonly string[]; note?: string };
 
-/** The steps that drive the 3D stage. "get" lines must be copied from sitePlans.ts features. */
+/** The steps that drive the 3D stage; "get" describes the offer presented on that page. */
 export function StorySteps({ steps, label, prefix = "Etapa", getLabel = "Nos planos", id }: { steps: readonly StoryStep[]; label: string; prefix?: string; getLabel?: string; id?: string }) {
   return (
     <ol id={id} className={`${r.wrap} ${r.pad} ${s.floors}`} aria-label={label}>

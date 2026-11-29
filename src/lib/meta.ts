@@ -22,6 +22,7 @@ export const AGENCY_PATHS: readonly string[] = [
   "/quem-somos",
   "/redes-sociais",
   "/seo-para-negocios-locais",
+  "/solucoes",
   "/templates",
   "/visionsync",
   "/vitrine-18",

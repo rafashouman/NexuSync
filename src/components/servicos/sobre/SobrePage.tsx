@@ -19,10 +19,10 @@ const steps = [
 ] as const;
 
 const pillars = [
-  ["01", "Presença online", "Sites, lojas, aplicativos e SEO", "/criacao-de-sites"],
-  ["02", "Design", "Identidade, peças e motion graphics", "/design"],
-  ["03", "Redes sociais", "Constância para ser lembrado", "/redes-sociais"],
-  ["04", "Tráfego pago", "Por último, para ir além", "/marketing#marketing-aquisicao-local"],
+  ["01", "Sua vitrine", "Catálogo, cardápio ou loja virtual", "/solucoes#formatos"],
+  ["02", "Sua operação", "Escolha, pedidos e recursos conforme sua rotina", "/solucoes#comparar"],
+  ["03", "Sua marca", "Design e conteúdo ligados aos seus produtos", "/solucoes#complementos"],
+  ["04", "Seu crescimento", "Divulgação que leva gente até a sua vitrine", "/solucoes#complementos"],
 ] as const;
 
 export default function SobrePage() {
@@ -35,7 +35,7 @@ export default function SobrePage() {
           <div>
             <p className={r.eyebrow}>Quem somos · NexuSync</p>
             <h1>Seu negócio tem personalidade. <span className={r.hi}>Sua presença digital também.</span></h1>
-            <p className={r.lead}>Somos a NexuSync. Aproximamos criação, tecnologia e marketing do que torna o seu negócio único. Gente de verdade, conversa de perto, atendimento em todo o Brasil.</p>
+            <p className={r.lead}>Somos a NexuSync. Colocamos o catálogo, o cardápio ou a loja do pequeno negócio online com sistema próprio. Design e divulgação ajudam a levar clientes até seus produtos. Atendimento remoto para todo o Brasil.</p>
             <div className={r.ctas}>
               <Cta href="#nosso-jeito">Veja o que muda na prática</Cta>
               <Cta href="/contato" line>Vamos conversar</Cta>
@@ -61,7 +61,7 @@ export default function SobrePage() {
           <p className={r.eyebrow}>Diferentes soluções. Um mesmo cuidado.</p>
           <div className={s.split}>
             <h2 data-rua-type="">Conectamos o que <span className={r.hi} data-hi="">faz sentido para você.</span></h2>
-            <p className={r.lead}>Sites, aplicativos, design e marketing se conectam ao objetivo do seu negócio. Explore o que muda na prática em cada área.</p>
+            <p className={r.lead}>Sua forma de vender define a solução. Conheça o que muda entre catálogo, cardápio e loja virtual e os complementos para divulgar seus produtos.</p>
           </div>
           <PillarTabs />
         </div>
@@ -71,8 +71,8 @@ export default function SobrePage() {
         <div className={`${r.wrap} ${r.pad}`}>
           <p className={r.eyebrow}>Na ordem certa</p>
           <div className={s.split}>
-            <h2 data-rua-type="">Quatro pilares, <span className={r.hi} data-hi="">nessa ordem.</span></h2>
-            <p className={r.lead}>Primeiro a base que faz você ser encontrado. Depois a marca, a constância nas redes e, por último, os anúncios.</p>
+            <h2 data-rua-type="">Sua vitrine é a base. <span className={r.hi} data-hi="">O restante se conecta a ela.</span></h2>
+            <p className={r.lead}>Organizamos os produtos e o caminho até o pedido. Design, conteúdo e campanhas acompanham a solução conforme seu negócio precisa.</p>
           </div>
           <div className={`${s.cards} ${s.cards4}`} data-rua-stagger="">
             {pillars.map(([n, title, text, href]) => (

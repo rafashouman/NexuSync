@@ -15,6 +15,7 @@ import {
   QUOTE_BUDGETS,
   QUOTE_GOALS,
   QUOTE_INTERESTS,
+  PUBLIC_QUOTE_INTERESTS,
   type QuoteSection,
 } from "@/lib/quote";
 import { waLink } from "@/lib/site-config";
@@ -187,11 +188,15 @@ function ContactForm() {
   };
 
   const done = sent !== null;
+  const legacyInterest = QUOTE_INTERESTS.find((item) => item.id === interest);
+  const formInterests = legacyInterest && !PUBLIC_QUOTE_INTERESTS.some((item) => item.id === interest)
+    ? [...PUBLIC_QUOTE_INTERESTS, legacyInterest]
+    : PUBLIC_QUOTE_INTERESTS;
   return (
     <div className={s.formPanel} id="contato">
       <p className={s.formKicker}>Iniciar projeto</p>
-      <h2 className={s.formTitle}>Vamos conversar sobre <span>seu próximo projeto?</span></h2>
-      <p className={s.formLead}>Você não precisa saber qual tecnologia contratar. Conte seu objetivo e o que atrapalha hoje. Vamos avaliar a solução e preparar uma proposta com entregas, investimento e prazo.</p>
+      <h2 className={s.formTitle}>Vamos conversar sobre <span>seu comércio online?</span></h2>
+      <p className={s.formLead}>Conte o que você vende e como recebe pedidos hoje. Vamos definir o formato, os recursos, a implantação e a continuidade da sua solução.</p>
 
       {done ? (
         <div role="status" className={s.sent}>
@@ -215,7 +220,7 @@ function ContactForm() {
                 setInterest(event.target.value);
                 trackAnalyticsEvent({ eventName: "quote_interest_select", interest: event.target.value, section: "form" });
               }}>
-              {QUOTE_INTERESTS.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+              {formInterests.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
             </select>
           </div>
 
@@ -230,7 +235,7 @@ function ContactForm() {
             </div>
             <div className={s.fRow}>
               <label htmlFor="segmento">Segmento</label>
-              <input id="segmento" name="segmento" type="text" required maxLength={100} placeholder="Ex.: clínica, restaurante, loja" />
+              <input id="segmento" name="segmento" type="text" required maxLength={100} placeholder="Ex.: loja, ferragem, lancheria" />
             </div>
             <div className={s.fRow}>
               <label htmlFor="contato-info">WhatsApp ou e-mail</label>
@@ -244,7 +249,7 @@ function ContactForm() {
               </select>
             </div>
             <div className={s.fRow}>
-              <label htmlFor="orcamento-faixa">Orçamento (opcional)</label>
+              <label htmlFor="orcamento-faixa">Investimento inicial (opcional)</label>
               <select id="orcamento-faixa" name="orcamento" defaultValue="">
                 <option value="">Prefiro não informar</option>
                 {QUOTE_BUDGETS.map((b) => <option key={b} value={b}>{b}</option>)}
@@ -254,7 +259,7 @@ function ContactForm() {
 
           <div className={s.fRow}>
             <label htmlFor="mensagem">Mensagem (opcional)</label>
-            <textarea id="mensagem" name="mensagem" maxLength={1000} rows={3} placeholder="Ex.: recebo visitas, mas poucos orçamentos. Quero apresentar melhor meus serviços." />
+            <textarea id="mensagem" name="mensagem" maxLength={1000} rows={3} placeholder="Ex.: quero organizar meus produtos e receber os pedidos pelo WhatsApp." />
           </div>
 
           <div aria-hidden className={s.honey}>

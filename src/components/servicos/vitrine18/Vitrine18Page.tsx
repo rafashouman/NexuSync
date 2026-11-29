@@ -186,8 +186,9 @@ export default function Vitrine18Page() {
               {ladder.map((step) => (
                 <li key={step.name}>
                   <h3>{step.name}</h3>
-                  <p className={v.ladderPrice}>{step.from ? "a partir de " : ""}R$ {step.price}</p>
+                  <p className={v.ladderPrice}>Sob proposta</p>
                   <p>{step.text}</p>
+                  <Link className={v.textLink} href={step.href}>Conhecer a solução <ArrowIcon /></Link>
                 </li>
               ))}
             </ol>

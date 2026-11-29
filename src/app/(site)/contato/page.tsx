@@ -5,7 +5,7 @@ import { nexuSyncMetadata } from "@/lib/site-metadata";
 
 export const metadata = nexuSyncMetadata({
   title: "Contato e orçamento | NexuSync",
-  description: "Conte seu projeto. Fale com a NexuSync sobre sites, aplicativos, design, redes sociais, tráfego pago e SEO, por formulário ou WhatsApp.",
+  description: "Conte o que você vende. Fale com a NexuSync sobre catálogo, cardápio ou loja virtual, com design e divulgação como complementos da sua solução.",
   path: "/contato",
 });
 

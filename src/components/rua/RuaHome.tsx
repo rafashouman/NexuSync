@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { AttemptCards } from "./AttemptCards";
+import { CommerceStories } from "./CommerceStories";
 import { ruaFonts } from "./fonts";
 import { contactWhatsApp, EMAIL, faqs, phases, pillars, proposalHref, WA_DISPLAY } from "./content";
 import { ArrowIcon } from "./icons";
@@ -37,7 +38,7 @@ function WhatsAppButton({ href = contactWhatsApp }: { href?: string }) {
 
 export default function RuaHome() {
   return (
-    <div className={`${s.rua} ${ruaFonts}`} data-rua-root="">
+    <div className={`${s.rua} ${s.home} ${ruaFonts}`} data-rua-root="">
       <RuaWorld />
       <RuaEffects />
       <RuaText />
@@ -94,42 +95,7 @@ export default function RuaHome() {
       <section className={s.sec} id="dor" data-key="1">
         <div className={`${s.wrap} ${s.pad}`}>
           <h2 className={s.scenesTitle} data-rua-type="">Seu negócio está aberto. <span className={s.hi} data-hi="">Sua vitrine está acesa?</span></h2>
-          <div className={s.beat} data-rua-play="">
-            <h3 data-rua-type="">O cliente procurou sua loja. <span className={s.hi} data-hi="">Não encontrou seus produtos.</span></h3>
-            <p className={s.beatN}>1 de 3</p>
-            <div className={`${s.mock} ${s.mBrowser}`} role="img" aria-label="Navegador aberto em sua-empresa.com.br mostrando só uma página em construção">
-              <div className={s.mUrl}><i /><i /><i /><span>sua-empresa.com.br</span></div>
-              <div className={s.mLoad} />
-              <div className={s.mEmpty}><b>Página em construção</b><span>volte em breve</span></div>
-              <p className={s.mFoot}>Sem encontrar os produtos, o cliente saiu.</p>
-            </div>
-          </div>
-          <div className={s.beat} data-rua-play="">
-            <h3 data-rua-type="">O cliente quer comprar. Mas precisa <span className={s.hi} data-hi="">perguntar tudo por mensagem.</span></h3>
-            <p className={s.beatN}>2 de 3</p>
-            <div className={`${s.mock} ${s.mChat}`} role="img" aria-label="Três mensagens de clientes perguntando preço, disponibilidade e catálogo">
-              <span className={s.mMsg}>Qual o preço?</span>
-              <span className={s.mMsg}>Tem pronta entrega?</span>
-              <span className={s.mMsg}>Tem catálogo?</span>
-              <span className={s.mTyping}><i /><i /><i /></span>
-              <p className={s.mFoot}>…e as mesmas perguntas, todo dia.</p>
-            </div>
-          </div>
-          <div className={s.beat} data-rua-play="">
-            <h3 data-rua-type="">Você vende o dia inteiro. <span className={s.hi} data-hi="">Quando sobra tempo para a vitrine?</span></h3>
-            <p className={s.beatN}>3 de 3</p>
-            <div className={`${s.mock} ${s.mProg}`} role="img" aria-label="Seu site 30% pronto: modelo escolhido; textos, fotos e publicação pendentes">
-              <div className={s.mProgHead}><span>Seu site</span><span><span data-rua-count="30">30</span>% pronto</span></div>
-              <div className={s.mProgBar}><i /></div>
-              <ul className={s.mList}>
-                <li data-done="true">Escolher modelo</li>
-                <li>Textos</li>
-                <li>Fotos</li>
-                <li>Publicar</li>
-              </ul>
-            </div>
-            <p className={s.closing} data-rua-type="">Não falta esforço. <span>Falta uma vitrine que trabalhe com você.</span></p>
-          </div>
+          <CommerceStories />
         </div>
       </section>
 
@@ -138,12 +104,11 @@ export default function RuaHome() {
         <div className={`${s.wrap} ${s.pad}`}>
           <div className={s.col}>
             <p className={s.eyebrow}>Seu negócio em vários canais</p>
-            <h2 data-rua-type="">Cada canal ajuda. Mas onde <span className={s.hi} data-hi="">o cliente escolhe o que comprar?</span></h2>
-            <p className={s.lead} data-rua-words="">Instagram, WhatsApp e Google aproximam clientes. Sua vitrine reúne produtos, preços e pedidos.</p>
+            <h2 data-rua-type="">Seus canais trazem gente. <span className={s.hi} data-hi="">Sua vitrine ajuda a escolher.</span></h2>
             <p className={`${s.eyebrow} ${s.caption}`}>Toque ou passe o mouse em cada um</p>
           </div>
           <AttemptCards />
-          <p className={s.triesFoot} data-rua-words="">Continue usando seus canais. Dê a todos eles um destino: sua própria vitrine.</p>
+          <p className={s.triesFoot} data-rua-words="">Todos os caminhos levam ao mesmo lugar: seus produtos, num só link.</p>
         </div>
       </section>
 
@@ -151,7 +116,7 @@ export default function RuaHome() {
       <section className={`${s.sec} ${s.now}`} id="agora" data-key="3">
         <div className={`${s.wrap} ${s.pad}`}>
           <h2>Você está nesta página há <span className={s.timer} id="rua-timer">0:00</span>.</h2>
-          <p className={s.lead} data-rua-words="">Uma boa experiência desperta curiosidade. No seu comércio, ela precisa também facilitar a escolha e o pedido.</p>
+          <p className={s.lead} data-rua-words="">A curiosidade trouxe você até aqui. Na sua vitrine, ela vira escolha e pedido.</p>
           <div className={s.ctas}>
             <ProposalButton source="sites">Quero minha vitrine online</ProposalButton>
             <WhatsAppButton />
@@ -167,7 +132,7 @@ export default function RuaHome() {
               <div className={s.col}>
                 <p className={s.eyebrow}>Como funciona</p>
                 <h2 data-rua-type="">Ninguém compra uma furadeira porque quer <span className={s.hi} data-hi="">uma furadeira.</span></h2>
-                <p className={s.lead} data-rua-words="">Compra pelo que consegue fazer com ela. Com sua vitrine é igual: você não precisa de páginas e botões por si só. Precisa facilitar a escolha e receber pedidos.</p>
+                <p className={s.lead} data-rua-words="">Quer o quadro na parede. Sua vitrine também tem um objetivo: ajudar o cliente a escolher e fazer o pedido.</p>
                 <p className={s.chain} id="rua-chain"><span>vitrine online</span>→<span>cliente entra</span>→<span>escolhe produtos</span>→<span>faz o pedido</span></p>
               </div>
               <svg id="rua-drill" viewBox="0 0 560 320" role="img" aria-label="Uma furadeira faz um furo na parede, e um quadro com um telefone tocando é pendurado nele">
@@ -200,12 +165,14 @@ export default function RuaHome() {
           </div>
         </div>
         <div className={s.track} id="rua-track">
-          <div className={s.stick}>
+          <div className={s.stick} id="rua-method-stick">
             <div className={`${s.wrap} ${s.pad}`}>
-              <div className={s.mpanel}>
-                <p className={s.mname} data-rua-type="">Como colocamos seu comércio online</p>
-                <p className={s.day}><span>Etapa <span id="rua-step">1</span></span><small>/ 4</small></p>
-                <div className={s.segs} id="rua-segs" aria-hidden="true">{phases.map(([title], i) => <i key={title} data-on={String(i === 0)} />)}</div>
+              <div className={s.mpanel} id="rua-method-panel">
+                <p className={s.mname}>Seu comércio online em quatro etapas</p>
+                <div className={s.methodCounter} id="rua-method-counter" aria-hidden="true">
+                  <p className={s.day}><span>Etapa <span id="rua-step">1</span></span><small>/ {phases.length}</small></p>
+                  <div className={s.segs} id="rua-segs">{phases.map(([title], i) => <i key={title} data-on={String(i === 0)} />)}</div>
+                </div>
                 <ol className={s.phases} id="rua-phases">
                   {phases.map(([title, text], i) => (
                     <li key={title} data-state={i === 0 ? "on" : "off"}>

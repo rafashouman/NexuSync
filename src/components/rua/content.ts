@@ -90,10 +90,10 @@ export const phases = [
 ] as const;
 
 export const pillars = [
-  { title: "Sua vitrine", text: "Produtos organizados para facilitar a escolha e o pedido.", href: "/#entregaveis", cta: "Conheça as soluções" },
+  { title: "Sua vitrine", text: "Produtos organizados para facilitar a escolha e o pedido.", href: "/solucoes#formatos", cta: "Conheça as soluções" },
   { title: "Gestão e produtividade", text: "Ferramentas para acompanhar o comércio, conforme os módulos disponíveis.", href: "/apps", cta: "Conheça os aplicativos" },
   { title: "Experiências que engajam", text: "Vitrines interativas e campanhas que ajudam o cliente a explorar seus produtos.", href: "/templates", cta: "Experimente as demonstrações" },
-  { title: "Crescimento", text: "Design, conteúdo e campanhas como complementos para levar pessoas até sua vitrine.", href: proposalHref("sites"), cta: "Converse com a gente" },
+  { title: "Crescimento", text: "Design, conteúdo e campanhas como complementos para levar pessoas até sua vitrine.", href: "/solucoes#complementos", cta: "Conheça os complementos" },
 ] as const;
 
 export const faqs = [

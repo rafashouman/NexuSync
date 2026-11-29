@@ -4,6 +4,7 @@ export const HOME_QUOTE_INTERESTS = [
   { id: "catalogo-online", label: "Catálogo online" },
   { id: "cardapio-online", label: "Cardápio online" },
   { id: "loja-virtual", label: "Loja virtual" },
+  { id: "crescimento", label: "Design e divulgação para minha vitrine" },
   { id: "landing-page", label: "Landing page" },
   { id: "hotsite", label: "Hotsite" },
   { id: "institucional", label: "Site institucional" },
@@ -13,6 +14,11 @@ export const HOME_QUOTE_INTERESTS = [
   { id: "design", label: "Identidade visual ou design" },
   { id: "nao-sei", label: "Preciso de orientação" },
 ] as const;
+
+/** The current offer shown to new visitors. Legacy IDs remain accepted for existing campaigns and leads. */
+export const PUBLIC_QUOTE_INTERESTS = HOME_QUOTE_INTERESTS.filter(({ id }) =>
+  (["catalogo-online", "cardapio-online", "loja-virtual", "crescimento", "nao-sei"] as readonly string[]).includes(id)
+);
 
 export const QUOTE_INTERESTS = [
   ...marketingPlans.map((p) => ({ id: p.id, label: p.name })),
@@ -27,10 +33,10 @@ export const QUOTE_INTERESTS = [
 
 export const QUOTE_GOALS = [
   { id: "marca", label: "Fortalecer a marca" },
-  { id: "contatos", label: "Gerar contatos" },
+  { id: "contatos", label: "Receber contatos e pedidos" },
   { id: "leads", label: "Organizar leads" },
   { id: "automatizar", label: "Automatizar processos" },
-  { id: "site", label: "Criar um site" },
+  { id: "site", label: "Colocar meu comércio online" },
   { id: "projeto", label: "Definir a solução" },
 ] as const;
 

@@ -49,6 +49,7 @@ import {
 } from "three";
 import { cameraKeys, DEFAULT_KEY, LAST, METHOD, methodKey, mixKey, type CameraKey } from "./cameraKeys";
 import { ATTEMPT_EVENT, PULSE_EVENT } from "../events";
+import { methodProgress } from "../journey";
 import type { CityLayout, KitShop } from "./kit";
 
 export type WorldRefs = {
@@ -722,6 +723,7 @@ export function createWorld(refs: WorldRefs): (() => void) | null {
     // ---------- story: scroll → camera key ----------
     const secs = Array.from(root.querySelectorAll<HTMLElement>("[data-key]"));
     const track = root.querySelector<HTMLElement>("#rua-track");
+    const methodSticky = root.querySelector<HTMLElement>("#rua-method-stick");
     let marks: { s: number; e: number }[] = [];
     let methodP = 0;
     const measure = () => {
@@ -843,7 +845,8 @@ export function createWorld(refs: WorldRefs): (() => void) | null {
 
       if (track) {
         const r = track.getBoundingClientRect();
-        methodP = clamp(-r.top / Math.max(1, r.height - window.innerHeight));
+        methodP = methodProgress(r.top, r.height, window.innerHeight,
+          track.dataset.scroll === "true" ? methodSticky?.offsetHeight : undefined, Number(track.dataset.inset ?? 0));
       }
       const scrolled = window.scrollY !== lastScroll;
       lastScroll = window.scrollY;

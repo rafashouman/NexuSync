@@ -3,14 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowIcon } from "./icons";
+import { commerceSolutions as solutions } from "@/data/commerceSolutions";
 import { proposalHref } from "./content";
 import s from "./rua.module.css";
-
-const solutions = [
-  { name: "Catálogo", interest: "catalogo-online", idealFor: "Lojas e ferragens", goal: "Receber orçamentos", items: ["Produtos e categorias", "Fotos e informações", "Lista de orçamento", "Contato pelo WhatsApp"], href: "/templates/ferragem-total" },
-  { name: "Cardápio", interest: "cardapio-online", idealFor: "Lancherias e delivery", goal: "Receber pedidos", items: ["Cardápio com fotos", "Categorias e adicionais", "Montagem do pedido", "Envio pelo WhatsApp"], href: "/templates/cardapio-lancheria" },
-  { name: "Loja virtual", interest: "loja-virtual", idealFor: "Venda pela internet", goal: "Vender online", items: ["Vitrine com sua marca", "Categorias e produtos", "Carrinho e checkout", "Pagamento e entrega conforme escopo"], href: "/lojas-virtuais" },
-] as const;
 
 export function PlanReceipt() {
   const [active, setActive] = useState(0);

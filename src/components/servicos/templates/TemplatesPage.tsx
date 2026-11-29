@@ -6,7 +6,7 @@ import { Cta } from "../parts";
 import s from "../servico.module.css";
 import { TemplatesGallery } from "./TemplatesGallery";
 
-const quote = "/contato?interest=institucional&source=sites#orcamento";
+const quote = "/contato?interest=nao-sei&source=sites#orcamento";
 
 export default function TemplatesPage() {
   return (
@@ -50,7 +50,7 @@ export default function TemplatesPage() {
           <p className={`${r.lead} ${s.finalLead}`}>Conte o que chamou sua atenção e o que seu negócio precisa apresentar.</p>
           <div className={r.ctas}>
             <Cta href={quote}>Pedir minha proposta</Cta>
-            <Cta href="/criacao-de-sites#planos" line>Ver os planos de sites</Cta>
+            <Cta href="/solucoes#formatos" line>Conhecer as soluções para o comércio</Cta>
           </div>
         </div>
       </section>

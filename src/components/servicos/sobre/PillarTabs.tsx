@@ -6,7 +6,7 @@ import { aboutSections } from "@/data/aboutSections";
 import { ArrowIcon } from "@/components/rua/icons";
 import s from "../servico.module.css";
 
-const LABELS = ["Sites", "Aplicativos", "Design", "Marketing"];
+const LABELS = ["Catálogo", "Cardápio", "Loja virtual", "Complementos"];
 
 /** What changes in practice in each area: one tab per area, the text and a link to its page. */
 export function PillarTabs() {

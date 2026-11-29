@@ -4,7 +4,7 @@ import SobrePage from "@/components/servicos/sobre/SobrePage";
 import { breadcrumbs } from "@/lib/seo";
 
 const title = "Quem somos | NexuSync: presença digital com personalidade";
-const description = "Conheça o jeito NexuSync de conectar sites, aplicativos, design, tráfego pago e SEO aos objetivos do seu negócio. Criação com identidade e atendimento próximo.";
+const description = "A NexuSync coloca pequenos comércios online com catálogo, cardápio ou loja virtual próprios. Design e divulgação complementam a solução, com identidade e atendimento próximo.";
 
 export const metadata: Metadata = {
   title, description,
