@@ -15,10 +15,14 @@ export const ANDAR_ESCOLHIDO = {};
 /** Peças de interior que já aparecem na calçada (mesinhas, caixas). O resto do interior espera as lojas montadas. */
 const NA_CALCADA = ["int_lancheria_mesa_01", "int_lancheria_cadeira_01", "int_ferragem_caixa_01", "int_ferragem_caixa_03"];
 
+/** Peças de dentro da loja do visitante (src/components/rua/world/efeitos.ts, montarInterior): só no pacote da home. */
+const NA_LOJA = ["int_loja_balcao_02", "int_mercado_prateleira_01"];
+
 /** Pacote de saída ("base" = todas as páginas) ou null quando o site não usa a peça. */
 export function destino(pasta, peca) {
   if (FORA.includes(peca)) return null;
   if (NA_CALCADA.includes(peca)) return "base";
+  if (NA_LOJA.includes(peca)) return "home";
   if (peca.startsWith("int_")) return null; // interiores: quando as partes internas das lojas estiverem montadas
   // só a home: outdoors, prédios altos e o que está na pasta home e as páginas não usam
   if (peca.startsWith("cres_") || peca.startsWith("fach_escritorios") || /^rua_(barrier|cameraseguranca|lata|saco|semaforo)/.test(peca) || peca.startsWith("rua_papel")) return "home";

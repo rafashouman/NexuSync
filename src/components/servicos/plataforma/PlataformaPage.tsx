@@ -6,7 +6,7 @@ import r from "@/components/rua/rua.module.css";
 import { commerceSolutions } from "@/data/commerceSolutions";
 import { gameIdeas, growthResources, managementModules, moduleStatusLabel } from "@/data/platform";
 import c from "../lojas/commerce.module.css";
-import { VitrineWorld } from "../lojas/VitrineWorld";
+import { RuaStage } from "../stage/RuaStage";
 import { Cta, StorySteps, type StoryStep } from "../parts";
 import s from "../servico.module.css";
 
@@ -27,7 +27,7 @@ export default function PlataformaPage() {
       <RuaText />
 
       <section className={`${s.story} ${c.story}`} data-stage-root="" data-step="-1">
-        <VitrineWorld />
+        <RuaStage id="plataforma" />
         <div className={`${r.wrap} ${r.pad} ${s.hero}`}>
           <p className={r.eyebrow}>Plataforma NexuSync</p>
           <h1>Tudo para gerenciar <span className={r.hi}>o seu comércio.</span></h1>

@@ -8,6 +8,7 @@ import { ArrowIcon } from "@/components/rua/icons";
 import { trackMetaEvent } from "@/components/MetaPixel";
 import s from "@/components/servicos/servico.module.css";
 import { trackAnalyticsEvent } from "@/lib/analytics";
+import { EMPRESA_KEY, SIGN_EVENT } from "@/components/rua/events";
 import { readConsent } from "@/lib/consent";
 import {
   INTEREST_EVENT,
@@ -41,6 +42,10 @@ function ContactForm() {
   const [emailDelivered, setEmailDelivered] = useState(false);
   const [sent, setSent] = useState<string | null>(null);
   const formStarted = useRef(false);
+  // O nome escrito no letreiro da Rua Acesa vem preenchido (e editável). Fica só nesta aba.
+  const [empresa] = useState(() => {
+    try { return typeof window === "undefined" ? "" : sessionStorage.getItem(EMPRESA_KEY) ?? ""; } catch { return ""; }
+  });
 
   // The form renders after hydration (it reads the query string), so the browser cannot scroll to #orcamento by itself,
   // and the router may reset the scroll right after mount: keep nudging the panel into place for a moment,
@@ -161,6 +166,7 @@ function ContactForm() {
       if (result.ok) {
         if (result.recorded) {
           trackMetaEvent("Lead", { content_name: interest }, eventId);
+          trackAnalyticsEvent({ eventName: "orcamento_enviado", interest });
           trackAnalyticsEvent({
             eventName: "contact_submit_success",
             interest,
@@ -235,7 +241,8 @@ function ContactForm() {
             </div>
             <div className={s.fRow}>
               <label htmlFor="empresa">Empresa ou marca (opcional)</label>
-              <input id="empresa" name="empresa" type="text" maxLength={150} autoComplete="organization" placeholder="Nome do seu negócio" />
+              <input id="empresa" name="empresa" type="text" maxLength={150} autoComplete="organization" defaultValue={empresa}
+                onChange={(event) => window.dispatchEvent(new CustomEvent(SIGN_EVENT, { detail: event.target.value.slice(0, 24) }))} placeholder="Nome do seu negócio" />
             </div>
             <div className={s.fRow}>
               <label htmlFor="segmento">Segmento</label>
@@ -328,7 +335,12 @@ function suggestInterest(business: Business, need: Need) {
 function Diagnosis({ onSuggest }: { onSuggest: (interest: string) => void }) {
   const [business, setBusiness] = useState<Business | "">("");
   const [need, setNeed] = useState<Need | "">("");
+  const started = useRef(false);
   const pick = (nextBusiness: Business | "", nextNeed: Need | "") => {
+    if (!started.current) {
+      started.current = true;
+      trackAnalyticsEvent({ eventName: "diagnostico_iniciado" });
+    }
     setBusiness(nextBusiness);
     setNeed(nextNeed);
     if (nextBusiness && nextNeed) onSuggest(suggestInterest(nextBusiness, nextNeed));

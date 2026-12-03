@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-img-element -- miniaturas decorativas dentro do celular, algumas de banco de imagens externo */
 
 import { useEffect, useRef, useState } from "react";
+import { trackAnalyticsEvent } from "@/lib/analytics";
 import st from "./story.module.css";
 
 export type StoryKind = "catalogo" | "cardapio" | "loja-virtual";
@@ -14,6 +15,13 @@ type Moment = readonly [tag: string, title: string, text: string];
 export function SolutionStory({ kind, moments, title }: { kind: StoryKind; moments: readonly Moment[]; title: string }) {
   const [active, setActive] = useState(0);
   const refs = useRef<(HTMLLIElement | null)[]>([]);
+  const vista = useRef(false);
+
+  useEffect(() => {
+    if (active !== moments.length - 1 || vista.current) return;
+    vista.current = true;
+    trackAnalyticsEvent({ eventName: "solucao_historia_vista", solucao: kind });
+  }, [active, kind, moments.length]);
 
   useEffect(() => {
     const io = new IntersectionObserver((entries) => {

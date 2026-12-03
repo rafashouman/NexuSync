@@ -53,6 +53,13 @@ export type AnalyticsEvent =
       capitalInsured: number;
     }
   | { eventName: "home_search_simulated"; category: HomeSearchCategory; input: "chip" | "typed" }
+  // Rua Acesa: só o que foi tocado (loja, formato); nunca o nome digitado no letreiro.
+  | { eventName: "rua_fachada_aberta"; loja: string }
+  | { eventName: "rua_acesa_completa" | "rua_nome_digitado" | "rua_som_ligado" }
+  | { eventName: "solucao_historia_vista"; solucao: string }
+  | { eventName: "demo_aberta"; demo: string }
+  | { eventName: "diagnostico_iniciado" }
+  | { eventName: "orcamento_enviado"; interest: string }
   | { eventName: "home_video_play" | "home_method_complete" | "design_video_play" }
   | {
       eventName: "game_start" | "game_end" | "game_high_score";

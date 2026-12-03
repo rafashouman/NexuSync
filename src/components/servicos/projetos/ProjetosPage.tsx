@@ -6,6 +6,7 @@ import r from "@/components/rua/rua.module.css";
 import { commerceSolutions } from "@/data/commerceSolutions";
 import { projects } from "@/data/platform";
 import { Cta } from "../parts";
+import { RuaStage } from "../stage/RuaStage";
 import s from "../servico.module.css";
 
 const quote = "/contato?interest=nao-sei&source=sites#orcamento";
@@ -15,7 +16,8 @@ export default function ProjetosPage() {
     <div className={`${r.rua} ${ruaFonts} ${s.page}`} data-rua-root="">
       <RuaText />
 
-      <section className={`${r.sec} ${s.solid}`} style={{ paddingTop: 160 }}>
+      <section className={`${r.sec} ${s.solid} ${s.story} ${s.projetosHero}`} data-stage-root="" data-step="-1">
+        <RuaStage id="projetos" />
         <div className={`${r.wrap} ${r.pad}`}>
           <p className={r.eyebrow}>Vitrine de projetos · NexuSync</p>
           <h1>Da nossa rua <span className={r.hi}>para a sua.</span></h1>

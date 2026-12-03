@@ -3,6 +3,7 @@ import { RuaText } from "@/components/rua/RuaText";
 import r from "@/components/rua/rua.module.css";
 import { templateCatalog } from "@/data/templateCatalog";
 import { Cta } from "../parts";
+import { RuaStage } from "../stage/RuaStage";
 import s from "../servico.module.css";
 import { TemplatesGallery } from "./TemplatesGallery";
 
@@ -13,7 +14,8 @@ export default function TemplatesPage() {
     <div className={`${r.rua} ${ruaFonts} ${s.page}`} data-rua-root="">
       <RuaText />
 
-      <section className={s.heroPlain}>
+      <section className={`${s.heroPlain} ${s.heroRua}`} data-stage-root="" data-step="-1">
+        <RuaStage id="templates" />
         <div className={`${r.wrap} ${r.pad} ${s.heroPlainGrid}`}>
           <div>
             <p className={r.eyebrow}>{templateCatalog.length} exemplos · diferentes tipos de negócio</p>

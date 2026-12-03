@@ -6,6 +6,7 @@ import { Contact } from "@/components/Contact";
 import { EMAIL } from "@/components/rua/content";
 import { WA_NUMBER } from "@/lib/site-config";
 import { Cta } from "../parts";
+import { RuaStage } from "../stage/RuaStage";
 import s from "../servico.module.css";
 import { CopyEmail } from "./CopyEmail";
 
@@ -20,7 +21,8 @@ export default function ContatoPage() {
     <div className={`${r.rua} ${ruaFonts} ${s.page}`} data-rua-root="">
       <RuaText />
 
-      <section className={s.heroPlain}>
+      <section className={`${s.heroPlain} ${s.heroRua}`} data-stage-root="" data-step="-1">
+        <RuaStage id="contato" />
         <div className={`${r.wrap} ${r.pad} ${s.heroPlainGrid}`}>
           <div>
             <p className={r.eyebrow}>Contato e orçamento · NexuSync</p>

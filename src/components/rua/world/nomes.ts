@@ -7,7 +7,7 @@ export const PAPEIS = ["vitrine", "letreiro", "porta", "luz", "placa", "tela", "
 /** Segmentos com fachada e interior: fach_<segmento>_01, int_<segmento>_01. */
 export const SEGMENTOS = ["salao", "emporio", "lancheria", "ferragem", "moda", "voce", "pizzaria", "mercadinho", "papelaria", "cafe"] as const;
 /** Capítulos da home, na ordem das chaves de câmera (cameraKeys.ts). */
-export const CAPITULOS = ["hero", "dor", "solucoes", "metodo", "gestao", "crescimento", "projetos", "final"] as const;
+export const CAPITULOS = ["hero", "dor", "solucoes", "rua", "metodo", "gestao", "crescimento", "projetos", "final"] as const;
 export const PACOTES = ["base", "home", "catalogo", "cardapio", "loja"] as const;
 
 export type Prefixo = (typeof PREFIXOS)[number];

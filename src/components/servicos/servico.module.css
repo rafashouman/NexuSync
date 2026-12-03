@@ -6,7 +6,7 @@
 .stage { position: sticky; top: 0; height: 100svh; margin-bottom: -100svh; z-index: 0; pointer-events: none; }
 .canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 1.2s; }
 .glOn .canvas { opacity: 1; }
-.veil { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(var(--night-rgb), 0.94) 0%, rgba(var(--night-rgb), 0.78) 34%, rgba(var(--night-rgb), 0) 62%), linear-gradient(0deg, rgba(var(--night-rgb), 0.9), rgba(var(--night-rgb), 0) 22%); }
+.veil { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(var(--night-rgb), 0.94) 0%, rgba(var(--night-rgb), 0.86) 34%, rgba(var(--night-rgb), 0.45) 49%, rgba(var(--night-rgb), 0) 62%), linear-gradient(0deg, rgba(var(--night-rgb), 0.9), rgba(var(--night-rgb), 0) 22%); }
 .noGl .stage { display: none; }
 .noGl { background: radial-gradient(ellipse 60% 50% at 75% 40%, rgba(var(--signal-rgb), 0.12), transparent 70%), var(--night); }
 
@@ -192,6 +192,16 @@
 .strip li span { font: 600 12px var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); }
 .strip li b { color: var(--amber); font-weight: 600; }
 
+/* topo com a Rua Acesa atrás (RuaStage); sem WebGL, fica o visual leve em CSS */
+.page .heroRua { min-height: calc(100svh - 126px); padding-block: 48px 80px; }
+.heroRua .veil { background: linear-gradient(90deg, rgba(var(--night-rgb), 0.95) 0%, rgba(var(--night-rgb), 0.88) 36%, rgba(var(--night-rgb), 0.5) 50%, rgba(var(--night-rgb), 0) 64%), linear-gradient(0deg, rgba(var(--night-rgb), 0.95), rgba(var(--night-rgb), 0) 22%); }
+.heroRua .stage { position: absolute; inset: 0; height: auto; margin: 0; }
+.heroRua.glOn .heroPlainGrid > :nth-child(2) { visibility: hidden; }
+.heroRua > :not(.stage) { position: relative; z-index: 2; }
+.page .projetosHero { padding-top: clamp(150px, 38svh, 400px); }
+.projetosHero > :not(.stage) { position: relative; z-index: 2; }
+.projetosHero .stage { position: absolute; inset: 0; height: auto; margin: 0; }
+.projetosHero .veil { background: linear-gradient(180deg, rgba(var(--night-rgb), 0.3), rgba(var(--night-rgb), 0) 22%, rgba(var(--night-rgb), 0.9) 52%); }
 /* pages without a 3D stage: hero with a light CSS visual */
 .heroPlain { position: relative; z-index: 2; padding-block: 40px 70px; min-height: calc(86svh - 126px); display: flex; align-items: center; background: radial-gradient(ellipse 55% 60% at 78% 45%, rgba(var(--signal-rgb), 0.1), transparent 70%), var(--night); overflow: clip; }
 .heroPlainGrid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 48px; align-items: center; width: 100%; }
@@ -413,7 +423,7 @@ a.channel:hover { border-color: var(--amber); translate: 3px 0; }
 
 @media (max-width: 860px) {
   .veil { background: linear-gradient(0deg, rgba(var(--night-rgb), 0.95) 0%, rgba(var(--night-rgb), 0.82) 42%, rgba(var(--night-rgb), 0.12) 66%, rgba(var(--night-rgb), 0.25)); }
-  .hero { padding-block: 40px 50px; }
+  .hero { padding-block: 25svh 40px; justify-content: flex-end; }
   /* phone: the scene sits in the upper half, the step card at the bottom */
   .floor { min-height: 92svh; justify-content: flex-end; padding-bottom: 7svh; }
   .floor > :not(.floorN):not(.get):not(.getLabel) { text-shadow: 0 1px 12px rgba(var(--night-rgb), 0.9); }
@@ -431,6 +441,11 @@ a.channel:hover { border-color: var(--amber); translate: 3px 0; }
   .fBtns { grid-template-columns: 1fr; }
   .contactAside { position: static; }
   .heroPlain { padding-block: 40px 50px; }
+  .heroRua .veil,
+  .projetosHero .veil { background: linear-gradient(180deg, rgba(var(--night-rgb), 0.25) 0, rgba(var(--night-rgb), 0) 18svh, rgba(var(--night-rgb), 0.85) 44svh, rgba(var(--night-rgb), 0.96) 70svh); }
+  .page .heroRua { padding-block: 42svh 50px; align-items: flex-end; }
+  .heroRua.glOn .heroPlainGrid > :nth-child(2) { display: none; }
+  .heroRua:not(.glOn) { padding-block: 110px 50px; }
   .heroPlainGrid,
   .tabs,
   .gallery,

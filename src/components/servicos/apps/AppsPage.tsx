@@ -9,7 +9,7 @@ import { Cta, StorySteps, type StoryStep } from "../parts";
 import { PlansRua } from "../PlansRua";
 import s from "../servico.module.css";
 import { AppsDirectory } from "./AppsDirectory";
-import { RotinaWorld } from "./RotinaWorld";
+import { RuaStage } from "../stage/RuaStage";
 
 const quote = `/contato?interest=automacoes&source=apps#orcamento`;
 const cheapest = [...appPlans].sort((a, b) => parseFloat(a.price.replace(".", "").replace(",", ".")) - parseFloat(b.price.replace(".", "").replace(",", ".")))[0];
@@ -66,9 +66,9 @@ export default function AppsPage() {
     <div className={`${r.rua} ${ruaFonts} ${s.page}`} data-rua-root="">
       <RuaText />
 
-      {/* hero + a rotina: loose notes become an agenda, a dashboard and a campaign on a giant phone */}
+      {/* hero + a rotina: o salão da rua se organiza (agenda, balcão, campanha, equipe) */}
       <section className={s.story} data-stage-root="" data-step="-1">
-        <RotinaWorld />
+        <RuaStage id="apps" />
         <div className={`${r.wrap} ${r.pad} ${s.hero}`}>
           <p className={r.eyebrow}>Aplicativos NexuSync</p>
           <h1>

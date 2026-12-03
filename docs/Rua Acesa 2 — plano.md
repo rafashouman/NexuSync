@@ -1,6 +1,6 @@
 # Rua Acesa 2: plano
 
-Status: **fases 1, 2, 3 (parcial) e 7 feitas em 30/11/2026** (quadra com sete fachadas, cena nova, fachadas interativas, fachada 3D nas páginas de solução). Os pacotes do Blender já são lidos sozinhos (ver `Rua Acesa — guia de assets e nomes.md`). Pendentes: personagens, "Acenda a Rua", seu nome no letreiro, câmera entrando na loja, dia e noite pela rolagem, som. Detalhes no plano de desenvolvimento. Objetivo: tirar o máximo do que já existe na home e transformar a rua numa história menor, mais bonita, mais organizada e mais interativa, com os assets low-poly do seu acervo.
+Status: **fases 1 a 7 feitas em 03/12/2026**, só com os assets atuais. Mudanças em relação a este plano: os **personagens low-poly viraram pins** (fase 4, sem animação de personagem); o nome do letreiro segue para o `/contato` por `sessionStorage`, não pela URL; "Acenda a Rua" ganhou capítulo próprio (`#rua`, entre soluções e método); a pizzaria saiu e entrou o Café da Praça; fliperama e telão próprios ficam para quando houver asset. Falta a fase 8 (medição), que depende do site no ar. Detalhes no plano de desenvolvimento. Objetivo: tirar o máximo do que já existe na home e transformar a rua numa história menor, mais bonita, mais organizada e mais interativa, com os assets low-poly do seu acervo.
 
 > **Toda loja merece estar acesa.** A Rua Acesa continua sendo o universo. O pequeno comerciante passa a ser o protagonista. A NexuSync é a tecnologia que faz essa rua ganhar vida.
 
@@ -55,7 +55,7 @@ Nomes e lojas fictícios (nunca usar cliente real sem autorização). Cada um ca
 | Salão | Rê | "Agenda no caderno e recado perdido" | Agenda | O controle do seu negócio, em suas mãos. |
 | A próxima fachada | **o visitante** | "Ninguém me encontra" | Diagnóstico | Toda loja merece estar acesa. |
 
-**Pedestres:** 3 ou 4 bonecos low-poly com animação simples de caminhada. Um deles é **o cliente**, com o celular aceso, que procura e escolhe; ele guia a história de uma fachada a outra.
+**Pedestres:** pins com ícone (decisão de 03/12/2026, no lugar dos bonecos low-poly). Um deles é **o cliente**, com o celular aceso, que procura e escolhe; ele guia a história de uma fachada a outra.
 
 ---
 
@@ -82,7 +82,7 @@ A sequência da home continua a mesma (aprovada), agora com a rua nova por trás
 
 1. **Fachadas clicáveis.** Cada fachada abre um cartão com o personagem e leva à página da solução. Teclado: Tab percorre as fachadas (elementos HTML sobre a cena, sincronizados com a posição 3D, como as etiquetas de hoje).
 2. **"Acenda a Rua"** (a experiência institucional do plano de gamificação): no capítulo 1, acender as seis fachadas desbloqueia a sétima, a sua. Contador discreto "3 de 6 acesas". Opcional, nunca obrigatório.
-3. **Seu nome no letreiro.** No final, campo "Como se chama seu negócio?"; o nome vai para o letreiro 3D (textura gerada em canvas) e para o `/contato?interest=…&empresa=…`. É o gancho de conversão mais forte da rua.
+3. **Seu nome no letreiro.** No final, campo "Como se chama seu negócio?"; o nome vai para o letreiro 3D (textura gerada em canvas) e para o `/contato` (preenchido por `sessionStorage`). É o gancho de conversão mais forte da rua.
 4. **Câmera que entra na loja** (capítulo 5): o vidro some, o interior aparece, o painel de gestão vem por cima.
 5. **Dia e noite pela rolagem:** começa ao anoitecer (lojas apagadas) e termina à noite (rua acesa). Reforça "acender" sem texto.
 6. **Som opcional**, suave (linha do `sfx_suave.py`): clique de interruptor ao acender, burburinho leve na rua cheia. Mudo por padrão.
@@ -215,10 +215,10 @@ As fases 0 e 1 dependem de você e do Blender; da fase 2 em diante é código.
 
 1. ~~**Pacote-base**~~: SyntyCity (`tools/rua-blender/assets/SyntyCity`), definido em 30/11/2026. Curadoria, medidas, defeitos, faltas e licença em `docs/Rua Acesa 2 — Fase 0 (curadoria SyntyCity).md`.
 2. **Sete segmentos:** a lista da seção 2 está boa? Troca algum (ex.: pet shop no lugar do salão)?
-3. **Personagens:** bonecos sem rosto (mais leves, estilo maquete) ou com rosto simples?
-4. **Seu nome no letreiro:** posso usar o nome digitado no formulário de contato (preenchido, editável)?
+3. ~~**Personagens**~~: pins no lugar dos bonecos, definido em 03/12/2026.
+4. ~~**Seu nome no letreiro**~~ (feito, editável): posso usar o nome digitado no formulário de contato (preenchido, editável)?
 5. **Cidade de fundo:** só silhueta ou algumas quadras low-poly sem detalhe?
-6. **Som:** entra na fase 3 ou fica para depois?
+6. ~~**Som**~~: entrou, mudo por padrão.
 
 ## 10. Riscos
 

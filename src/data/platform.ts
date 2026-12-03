@@ -41,27 +41,27 @@ export const platformLinks = {
 /** Projects are grouped by type of business. "cliente" = real brand used with authorization; "demo" = fictional brand. */
 export const projects = [
   {
-    kind: "cliente", segment: "Ferragens e materiais", brand: "Total Lar", solution: "Catálogo online",
+    kind: "cliente", segment: "Ferragens e materiais", brand: "Total Lar", loja: "ferragem", solution: "Catálogo online",
     text: "Catálogo com categorias, fichas de produto, carrinho e pedido pelo WhatsApp, usando a marca da loja.",
     status: "Em implantação", href: "/templates/ferragem-total",
   },
   {
-    kind: "demo", segment: "Lancherias e trailers", brand: "Lanches da Restinga", solution: "Cardápio online",
+    kind: "demo", segment: "Lancherias e trailers", brand: "Lanches da Restinga", loja: "lancheria", solution: "Cardápio online",
     text: "Explore como funciona a experiência de um pedido online: escolha, adicionais e envio.",
     status: "Demonstração", href: "/templates/cardapio-lancheria",
   },
   {
-    kind: "demo", segment: "Hamburguerias", brand: "Kobra Burger Fire", solution: "Cardápio, cozinha e reservas",
+    kind: "demo", segment: "Hamburguerias", brand: "Kobra Burger Fire", loja: "lancheria", solution: "Cardápio, cozinha e reservas",
     text: "Pedido no balcão, tela de cozinha com cronômetro por pedido e reserva de mesas, numa operação de hamburgueria.",
     status: "Demonstração", href: "/templates/reservas",
   },
   {
-    kind: "demo", segment: "Delivery", brand: "Dog & Açaí", solution: "Mini cardápio",
+    kind: "demo", segment: "Delivery", brand: "Dog & Açaí", loja: "cafe", solution: "Mini cardápio",
     text: "Um cardápio enxuto, direto ao pedido no WhatsApp, para quem está começando.",
     status: "Demonstração", href: "/templates/dog-e-acai",
   },
   {
-    kind: "demo", segment: "Moda e varejo", brand: "Vortex Atelier", solution: "Loja virtual",
+    kind: "demo", segment: "Moda e varejo", brand: "Vortex Atelier", loja: "moda", solution: "Loja virtual",
     text: "Coleção, página de produto e carrinho numa loja demonstrativa de moda.",
     status: "Demonstração", href: "/templates/streetwear",
   },

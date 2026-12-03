@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { AcendaRua } from "./AcendaRua";
 import { CommerceStories } from "./CommerceStories";
 import { ruaFonts } from "./fonts";
 import { growthResources, platformLinks, projects } from "@/data/platform";
@@ -8,6 +9,7 @@ import { FinalLight } from "./FinalLight";
 import { contactWhatsApp, EMAIL, faqs, phases, proposalHref, WA_DISPLAY } from "./content";
 import { ArrowIcon } from "./icons";
 import { PlanReceipt } from "./PlanReceipt";
+import { RuaFallback } from "./RuaFallback";
 import { RuaEffects } from "./RuaEffects";
 import { RuaNav } from "./RuaNav";
 import { RuaText } from "./RuaText";
@@ -41,6 +43,7 @@ function WhatsAppButton({ href = contactWhatsApp }: { href?: string }) {
 export default function RuaHome() {
   return (
     <div className={`${s.rua} ${s.home} ${ruaFonts}`} data-rua-root="">
+      <RuaFallback />
       <RuaWorld />
       <RuaEffects />
       <RuaText />
@@ -116,8 +119,19 @@ export default function RuaHome() {
         </div>
       </section>
 
-      {/* 04 método: a vitrine acende */}
-      <section id="metodo" data-key="3">
+      {/* 04 acenda a rua: o visitante acende as fachadas e, no fim, a dele */}
+      <section className={s.acendaSec} id="rua" data-key="3">
+        <div className={`${s.wrap} ${s.pad} ${s.acendaGrid}`}>
+          <div className={s.acendaHead}>
+            <p className={s.eyebrow}>Acenda a Rua</p>
+            <h2>Cada fachada tem uma história. <span className={s.hi}>Acenda a próxima.</span></h2>
+          </div>
+          <AcendaRua />
+        </div>
+      </section>
+
+      {/* 05 método: a vitrine acende */}
+      <section id="metodo" data-key="4">
         <div className={s.sec} style={{ paddingBottom: 0 }}>
           <div className={`${s.wrap} ${s.pad}`}>
             <div className={s.drill}>
@@ -179,8 +193,8 @@ export default function RuaHome() {
         </div>
       </section>
 
-      {/* 05 gestão: a câmera entra no balcão */}
-      <section className={s.sec} id="gestao" data-key="4">
+      {/* 06 gestão: a câmera entra no balcão */}
+      <section className={s.sec} id="gestao" data-key="5">
         <div className={`${s.wrap} ${s.pad}`}>
           <div className={s.ops}>
             <div>
@@ -194,8 +208,8 @@ export default function RuaHome() {
         </div>
       </section>
 
-      {/* 06 crescimento: a rua ganha vida */}
-      <section className={s.sec} id="crescimento" data-key="5">
+      {/* 07 crescimento: a rua ganha vida */}
+      <section className={s.sec} id="crescimento" data-key="6">
         <div className={`${s.wrap} ${s.pad}`}>
           <div className={s.center}>
             <p className={s.eyebrow}>Mais gente chegando à sua loja</p>
@@ -214,8 +228,8 @@ export default function RuaHome() {
         </div>
       </section>
 
-      {/* 07 negócios reais */}
-      <section className={s.sec} id="projetos" data-key="6">
+      {/* 08 negócios reais */}
+      <section className={s.sec} id="projetos" data-key="7">
         <div className={`${s.wrap} ${s.pad}`}>
           <div className={s.col}>
             <p className={s.eyebrow}>Negócios que ganham vida</p>
@@ -225,7 +239,7 @@ export default function RuaHome() {
           <ul className={s.cases}>
             {projects.map((project) => (
               <li key={project.brand}>
-                <Link href={project.href} className={s.case} data-kind={project.kind}>
+                <Link href={project.href} className={s.case} data-kind={project.kind} data-rua-loja={project.loja} data-demo={project.brand}>
                   <small>{project.segment} · {project.solution}</small>
                   <h3>{project.brand}</h3>
                   <p>{project.text}</p>
@@ -257,11 +271,16 @@ export default function RuaHome() {
       </section>
 
       {/* final: a câmera para diante de uma fachada apagada; ela acende quando o visitante chega ao convite */}
-      <section className={`${s.final} ${s.grab}`} id="final" data-key="7" data-rua-grab="">
+      <section className={`${s.final} ${s.grab}`} id="final" data-key="8" data-rua-grab="">
         <div className={`${s.wrap} ${s.pad}`}>
           <div className={s.finalCopy}>
             <p className={s.eyebrow}>A próxima fachada pode ser a sua</p>
             <h2 data-rua-type="">Vamos <span className={s.hi} data-hi="">acender seu negócio?</span></h2>
+            <ul className={s.manifesto} data-rua-stagger="">
+              <li>Por trás de cada balcão existe uma história.</li>
+              <li>Alguém que abre a porta todos os dias.</li>
+              <li>Toda loja merece estar acesa.</li>
+            </ul>
             <p className={`${s.lead} ${s.finalLead}`} data-rua-words="">Conte o que você vende. Nós ajudamos você a encontrar a estrutura digital certa para o seu comércio.</p>
             <FinalLight>
               <ProposalButton source="sites">Quero meu negócio online</ProposalButton>

@@ -8,7 +8,7 @@ import { shopFaqs } from "@/data/shopFaqs";
 import { Cta, StorySteps, type StoryStep } from "../parts";
 import s from "../servico.module.css";
 import c from "./commerce.module.css";
-import { VitrineWorld } from "./VitrineWorld";
+import { RuaStage } from "../stage/RuaStage";
 
 const quote = (interest = "nao-sei") => `/contato?interest=${interest}&source=sites#orcamento`;
 
@@ -55,7 +55,7 @@ export default function LojasPage() {
       <RuaText />
 
       <section className={`${s.story} ${c.story}`} data-stage-root="" data-step="-1">
-        <VitrineWorld />
+        <RuaStage id="solucoes" />
         <div className={`${r.wrap} ${r.pad} ${s.hero}`}>
           <p className={r.eyebrow}>Soluções para o comércio · NexuSync</p>
           <h1>Seu negócio online. <span className={r.hi}>Do seu jeito.</span></h1>

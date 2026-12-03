@@ -315,12 +315,14 @@ export function lampGlow(scene: Scene, glow: Texture, x: number, y: number, z: n
 
 /** Luz da noite: céu azulado, lua fria e um rebatimento quente da rua, para o tijolo não ficar arroxeado. */
 export function iluminar(scene: Scene) {
-  scene.add(new HemisphereLight(raw(0x4a648c), raw(0x0b0d12), 0.72 * Math.PI));
+  const ceu = new HemisphereLight(raw(0x4a648c), raw(0x0b0d12), 0.72 * Math.PI);
+  scene.add(ceu);
   const lua = new DirectionalLight(raw(0xa9c0e8), 0.42 * Math.PI);
   lua.position.set(-20, 30, 25);
   const rebate = new DirectionalLight(raw(0xffc890), 0.2 * Math.PI);
   rebate.position.set(8, 4, 22);
   scene.add(lua, rebate);
+  return ceu;
 }
 
 // ---------- carregar ----------
@@ -531,6 +533,8 @@ export type ShopSpec = {
   label: string;
   solution?: string;
   href?: string;
+  /** x da porta em relação ao meio da loja (por onde os pins entram). */
+  porta?: number;
   /** "you": a fachada do visitante (porta de enrolar); "rival": o concorrente aceso. */
   role?: "you" | "rival";
 };
@@ -564,6 +568,10 @@ export type Shop = {
   /** Andares de cima: as janelas acendem com a cidade, não com a loja. */
   andares: MeshLambertMaterial[];
   topo: Group | null;
+  /** Troca o nome na placa. */
+  letreiro: (texto: string) => void;
+  /** Opacidade do vidro (1 = como no modelo), para ver o interior de perto. */
+  vidro: (opacidade: number) => void;
 };
 
 let glowTex: Texture | null = null;
@@ -764,6 +772,21 @@ export function placeShop(scene: Scene, kit: Kit, spec: ShopSpec, at: Lugar, fam
   const shop: Shop = {
     spec, group, interior, hit, cx, cz, w, h, top, d, face, andares, topo, shutter, level: -1, hover: 0,
     pino,
+    letreiro: (texto) => {
+      if (!signMat) return;
+      const velha = signMat.map;
+      const { texture } = signTexture(texto, family, spec.icone);
+      signMat.map = texture;
+      textures.push(texture);
+      velha?.dispose();
+    },
+    vidro: (o) => {
+      for (const { m } of glass) {
+        const t = o < 0.995;
+        if (m.transparent !== t) { m.transparent = t; m.depthWrite = !t; m.needsUpdate = true; }
+        m.opacity = o;
+      }
+    },
     paint: (level) => {
       for (const { m, base: b } of glass) {
         m.color.copy(b).multiplyScalar(0.22 + level * 0.6);

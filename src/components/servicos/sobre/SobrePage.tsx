@@ -2,6 +2,7 @@ import { ruaFonts } from "@/components/rua/fonts";
 import { RuaText } from "@/components/rua/RuaText";
 import r from "@/components/rua/rua.module.css";
 import { Cta } from "../parts";
+import { RuaStage } from "../stage/RuaStage";
 import s from "../servico.module.css";
 import { PillarTabs } from "./PillarTabs";
 
@@ -30,7 +31,8 @@ export default function SobrePage() {
     <div className={`${r.rua} ${ruaFonts} ${s.page}`} data-rua-root="">
       <RuaText />
 
-      <section className={s.heroPlain}>
+      <section className={`${s.heroPlain} ${s.heroRua}`} data-stage-root="" data-step="-1">
+        <RuaStage id="quem-somos" />
         <div className={`${r.wrap} ${r.pad} ${s.heroPlainGrid}`}>
           <div>
             <p className={r.eyebrow}>Quem somos · NexuSync</p>

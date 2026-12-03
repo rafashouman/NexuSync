@@ -47,8 +47,8 @@
     },
     "home": {
       "arquivo": "rua-home.glb",
-      "v": "c41243f750",
-      "kb": 508,
+      "v": "1eb324ee77",
+      "kb": 527,
       "pecas": [
         "cres_outdoor_01_base",
         "cres_outdoor_03",
@@ -66,7 +66,9 @@
         "rua_cameraseguranca_01",
         "rua_lata_de_lixo_01",
         "rua_saco_de_lixo_01",
-        "rua_saco_de_lixo_02"
+        "rua_saco_de_lixo_02",
+        "int_loja_balcao_02",
+        "int_mercado_prateleira_01"
       ],
       "pontos": [],
       "cena": false

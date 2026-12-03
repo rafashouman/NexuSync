@@ -16,7 +16,11 @@ export function RuaWorld() {
   const tagYou = useRef<HTMLDivElement>(null);
   const tagYouTxt = useRef<HTMLElement>(null);
   const tagShop = useRef<HTMLAnchorElement>(null);
-  const tagShopTxt = useRef<HTMLElement>(null);
+  const tagShopName = useRef<HTMLElement>(null);
+  const tagShopDor = useRef<HTMLElement>(null);
+  const tagShopSol = useRef<HTMLElement>(null);
+  const tagGuia = useRef<HTMLDivElement>(null);
+  const tagGuiaTxt = useRef<HTMLElement>(null);
 
   useEffect(() => {
     let dispose: (() => void) | null = null;
@@ -29,7 +33,7 @@ export function RuaWorld() {
     const start = () => {
       if (cancelled) return;
       import("./world/street").then(({ createWorld }) => {
-        if (cancelled || !canvas.current || !veilS.current || !veilF.current || !tagRival.current || !tagYou.current || !tagYouTxt.current || !tagShop.current || !tagShopTxt.current) return;
+        if (cancelled || !canvas.current || !veilS.current || !veilF.current || !tagRival.current || !tagYou.current || !tagYouTxt.current || !tagShop.current || !tagShopName.current || !tagShopDor.current || !tagShopSol.current || !tagGuia.current || !tagGuiaTxt.current) return;
         dispose = createWorld({
           root,
           canvas: canvas.current,
@@ -39,7 +43,11 @@ export function RuaWorld() {
           tagYou: tagYou.current,
           tagYouTxt: tagYouTxt.current,
           tagShop: tagShop.current,
-          tagShopTxt: tagShopTxt.current,
+          tagShopName: tagShopName.current,
+          tagShopDor: tagShopDor.current,
+          tagShopSol: tagShopSol.current,
+          tagGuia: tagGuia.current,
+          tagGuiaTxt: tagGuiaTxt.current,
           navigate: (href) => navigate.current(href),
         });
         if (!dispose) noGl();
@@ -75,9 +83,16 @@ export function RuaWorld() {
       <div ref={tagYou} className={`${s.tag} ${s.tagYou}`} aria-hidden="true">
         <span><i /><b ref={tagYouTxt}>Fechado · seu negócio</b></span>
       </div>
+      <div ref={tagGuia} className={`${s.tag} ${s.tagGuia}`} aria-hidden="true">
+        <span><b ref={tagGuiaTxt} /></span>
+      </div>
       {/* Loja da rua sob o mouse (ou tocada): quem é e qual solução atende. Os mesmos destinos existem como links na página. */}
       <a ref={tagShop} className={`${s.tag} ${s.tagShop}`} href="#" tabIndex={-1} aria-hidden="true" data-rua-shoptag="">
-        <span><i /><b ref={tagShopTxt} /><em>→</em></span>
+        <span>
+          <b><i /><span ref={tagShopName} /></b>
+          <small ref={tagShopDor} />
+          <em><span ref={tagShopSol} /> · Ver como funciona →</em>
+        </span>
       </a>
     </>
   );

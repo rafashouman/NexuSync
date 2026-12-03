@@ -7,7 +7,7 @@ import path from "node:path";
 export const PREFIXOS = ["fach", "int", "let", "calc", "rua", "veic", "pers", "anim", "cres", "fundo"];
 export const PAPEIS = ["vitrine", "letreiro", "porta", "luz", "placa", "tela", "roda"];
 export const SEGMENTOS = ["salao", "emporio", "lancheria", "ferragem", "moda", "voce", "pizzaria", "mercadinho", "papelaria", "cafe"];
-export const CAPITULOS = ["hero", "dor", "solucoes", "metodo", "gestao", "crescimento", "projetos", "final"];
+export const CAPITULOS = ["hero", "dor", "solucoes", "rua", "metodo", "gestao", "crescimento", "projetos", "final"];
 export const PACOTES = ["base", "home", "catalogo", "cardapio", "loja"];
 
 /** Teto de triângulos por categoria. */

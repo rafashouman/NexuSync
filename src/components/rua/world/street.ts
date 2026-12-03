@@ -29,11 +29,15 @@ import {
   Vector3,
   WebGLRenderer,
 } from "three";
-import { ajustarCamera, cameraKeys, DEFAULT_KEY, LAST, METHOD, methodKey, mixKey, moverRua, type CameraKey, type Vec3 } from "./cameraKeys";
-import { FOCUS_EVENT, LIGHT_EVENT, PULSE_EVENT } from "../events";
+import { ajustarCamera, cameraKeys, DEFAULT_KEY, LAST, METHOD, methodKey, mixKey, moverRua, RUA as CAP_RUA, type CameraKey, type Vec3 } from "./cameraKeys";
+import { FOCUS_EVENT, LIGHT_EVENT, PICK_EVENT, PULSE_EVENT, READY_EVENT, SHOP_EVENT, SIGN_EVENT, type ShopDetail } from "../events";
+import { ruaShop } from "@/data/ruaShops";
+import { trackAnalyticsEvent } from "@/lib/analytics";
 import { methodProgress } from "../journey";
 import { CAPITULOS, enfileirar } from "./nomes";
 import { montarChao, montarHome, type Ambiente } from "./ambiente";
+import { montarCeu, montarInterior, montarPedidos } from "./efeitos";
+import { criarGente, rotaEntra, rotaEspera, rotaPassaReto, type Passo, type Pino } from "./pins";
 import { AMBER, criarPino, iluminar, loadKit, montarCena, placeShop, radialTexture, raw, SIGNAL, type CenaViva, type Kit, type Shop } from "./street-kit";
 import { FRONT, GAP, LOTS, SOLUTION_OF, SPECS, WIDTH } from "./street-layout";
 
@@ -47,22 +51,30 @@ export type WorldRefs = {
   tagYouTxt: HTMLElement;
   /** Rótulo da loja sob o mouse (ou tocada): é um link para a solução. */
   tagShop: HTMLAnchorElement;
-  tagShopTxt: HTMLElement;
+  tagShopName: HTMLElement;
+  tagShopDor: HTMLElement;
+  tagShopSol: HTMLElement;
+  /** O que o cliente (pin) está fazendo. */
+  tagGuia: HTMLElement;
+  tagGuiaTxt: HTMLElement;
   navigate: (href: string) => void;
 };
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const smooth = (t: number) => t * t * (3 - 2 * t);
-const NUMERIC_KEYS = ["shift", "shiftY", "city", "rival", "you", "pin", "scan", "grow", "veilS", "veilF", "tagR", "tagY"] as const;
+const NUMERIC_KEYS = ["shift", "shiftY", "city", "rival", "you", "pin", "scan", "grow", "dentro", "noite", "gente", "pedidos", "veilS", "veilF", "tagR", "tagY"] as const;
 /** Em que ponto do "city" cada loja do bairro acende (as primeiras já no começo; todas no crescimento). */
 const LIGHTS_AT: Record<string, number> = { lancheria: 0.12, emporio: 0.3, salao: 0.42, ferragem: 0.5, moda: 0.6 };
+const CRESCER = METHOD + 2;
+/** A loja que o cliente visita quando um formato está escolhido no recibo. */
+const SOLUTION_LOJA: Record<string, string> = { catalogo: "ferragem", cardapio: "lancheria", "loja-virtual": "moda" };
 const INTERACTIVE = "a,button,input,select,textarea,form,label,dialog,summary,h1,h2,h3,p,li,[data-rua-search]";
 
 const you0 = LOTS.find((l) => l.role === "you")!;
 const riv0 = LOTS.find((l) => l.role === "rival")!;
 export function createWorld(refs: WorldRefs): (() => void) | null {
-  const { root, canvas, veilS, veilF, tagRival, tagYou, tagYouTxt, tagShop, tagShopTxt, navigate } = refs;
+  const { root, canvas, veilS, veilF, tagRival, tagYou, tagYouTxt, tagShop, tagShopName, tagShopDor, tagShopSol, tagGuia, tagGuiaTxt, navigate } = refs;
   // antes do kit carregar, efeitos e etiquetas usam as medidas do layout; depois, as das fachadas
   const YOU = { x: you0.left + you0.width / 2, z: FRONT - 2.75, h: 3.1, w: you0.width, d: 5.5 };
   const RIVAL = { x: riv0.left + riv0.width / 2, z: FRONT - 2.65, h: 3.0 };
@@ -103,8 +115,13 @@ export function createWorld(refs: WorldRefs): (() => void) | null {
   const family = getComputedStyle(root).getPropertyValue("--font-rua-display").trim() || "system-ui, sans-serif";
 
   // ---------- luz, chão, rua ----------
-  iluminar(scene);
+  const anoitecer = montarCeu(scene, textures, iluminar(scene));
   montarChao(scene, textures);
+  const gente = criarGente(scene, textures, { glow, reduce });
+  let pedidos: ((forca: number, t: number) => void) | null = null;
+  let interior: ReturnType<typeof montarInterior> | null = null;
+  let dentroDono: Pino | null = null;
+  let dentroCliente: Pino | null = null;
 
   // ---------- busca: pinos (azul-sinal = ser encontrado), diagnóstico ----------
   const PIN = 0.5;
@@ -236,6 +253,21 @@ export function createWorld(refs: WorldRefs): (() => void) | null {
       }
     }
     for (const s of shops) s.andares.forEach((m) => bgMats.add(m));
+
+    // gente em pins: o dono na porta de cada loja, quem passa na calçada e o cliente que guia a história
+    for (const s of shops) if (s.spec.icone) gente.dono(s, s.spec.icone, s === you ? 1.1 : s === rival ? 2.45 : 1.3);
+    const meio = shops.map((s) => s.cx);
+    gente.povoar(mobile ? 4 : 9, Math.min(...meio) - 9, Math.max(...meio) + 9);
+    if (you) {
+      interior = montarInterior(scene, k, you, glow);
+      dentroDono = gente.criar("dono", "loja", 0.8);
+      dentroCliente = gente.criar("comprou", "sacola", 0.5);
+      pedidos = montarPedidos(scene, glow, [{ x: gente.porta(you), z: you.face - 0.4 }], mobile ? 14 : 26);
+      if (nome) you.letreiro(nome);
+    }
+    pronto = true;
+    root.dataset.ruaReady = "true";
+    window.dispatchEvent(new Event(READY_EVENT));
     canvas.style.opacity = "1";
     lastInput = performance.now();
   };
@@ -314,8 +346,35 @@ export function createWorld(refs: WorldRefs): (() => void) | null {
     const shop = pick(e.clientX, e.clientY);
     if (!shop) { pinned = null; return; }
     // mouse: clicar na loja abre a solução; toque: o primeiro toque mostra o rótulo (que é um link)
-    if (e.pointerType === "mouse" && shop.spec.href) navigate(shop.spec.href);
+    const cap = stateAt(window.scrollY);
+    trackAnalyticsEvent({ eventName: "rua_fachada_aberta", loja: shop.spec.id });
+    if (cap.i === CAP_RUA && cap.t < 0.5) window.dispatchEvent(new CustomEvent(PICK_EVENT, { detail: shop.spec.id }));
+    else if (e.pointerType === "mouse" && shop.spec.href) navigate(shop.spec.href);
     else pinned = shop;
+    lastInput = performance.now();
+  };
+  // "Acenda a Rua": a loja em destaque e as que o visitante já acendeu; o nome no letreiro dele
+  let pronto = false;
+  let ativa = "";
+  let acesas = new Set<string>();
+  let projeto = "";
+  let chega = 0;
+  let alvoX = 0;
+  let nome = "";
+  const onShop = (e: Event) => {
+    const d = (e as CustomEvent<ShopDetail>).detail;
+    ativa = d.active;
+    acesas = new Set(d.lit);
+    lastInput = performance.now();
+  };
+  const onSign = (e: Event) => {
+    nome = String((e as CustomEvent<string>).detail ?? "").trim().toUpperCase();
+    you?.letreiro(nome || "SEU NEGÓCIO");
+    lastInput = performance.now();
+  };
+  // projetos: o cartão sob o mouse (ou em foco) acende a loja do mesmo ramo
+  const onProjeto = (e: Event) => {
+    projeto = (e.target as Element).closest<HTMLElement>("[data-rua-loja]")?.dataset.ruaLoja ?? "";
     lastInput = performance.now();
   };
   const onPulse = () => { pulse = 1; };
@@ -335,6 +394,10 @@ export function createWorld(refs: WorldRefs): (() => void) | null {
   window.addEventListener(PULSE_EVENT, onPulse);
   window.addEventListener(LIGHT_EVENT, onLight);
   window.addEventListener(FOCUS_EVENT, onFocus);
+  window.addEventListener(SHOP_EVENT, onShop);
+  window.addEventListener(SIGN_EVENT, onSign);
+  root.addEventListener("pointerover", onProjeto, { passive: true });
+  root.addEventListener("focusin", onProjeto);
   window.addEventListener("resize", onResize);
   const ro = new ResizeObserver(() => measure());
   ro.observe(root);
@@ -345,6 +408,11 @@ export function createWorld(refs: WorldRefs): (() => void) | null {
     window.removeEventListener(PULSE_EVENT, onPulse);
     window.removeEventListener(LIGHT_EVENT, onLight);
     window.removeEventListener(FOCUS_EVENT, onFocus);
+    window.removeEventListener(SHOP_EVENT, onShop);
+    window.removeEventListener(SIGN_EVENT, onSign);
+    root.removeEventListener("pointerover", onProjeto);
+    root.removeEventListener("focusin", onProjeto);
+    delete root.dataset.ruaReady;
     window.removeEventListener("resize", onResize);
     ro.disconnect();
     root.style.cursor = "";
@@ -366,6 +434,10 @@ export function createWorld(refs: WorldRefs): (() => void) | null {
   let hovered: Shop | null = null;
   let youLabelOn: boolean | null = null;
   let shopTagFor: Shop | null = null;
+  let falaGuia = "";
+  let falaOp = 0;
+  let ultimo = -2;
+  const recursos = Array.from(root.querySelectorAll<HTMLElement>("#rua-floors > li"));
 
   const setOp = (el: HTMLElement, value: number) => {
     const s = value.toFixed(3);
@@ -408,12 +480,23 @@ export function createWorld(refs: WorldRefs): (() => void) | null {
       if (force) K = { ...K, ...force };
     }
     // convite final: a fachada do visitante acende (porta sobe) quando ele chega ao botão
-    light = lerp(light, st.i === LAST ? lightTarget : 0, 0.06);
-    if (light > 0.001) K = { ...K, grow: Math.max(K.grow, light), you: Math.max(K.you, light), pin: Math.max(K.pin, light), city: Math.max(K.city, 0.45 + light * 0.25) };
+    light = lerp(light, st.i === LAST ? lightTarget : st.i === CAP_RUA && st.t < 0.5 && acesas.has("voce") ? 1 : 0, 0.06);
+    if (light > 0.001) K = { ...K, grow: Math.max(K.grow, light), you: Math.max(K.you, light), pin: Math.max(K.pin, light), pedidos: Math.max(K.pedidos, light * 0.6), gente: Math.max(K.gente, 0.3 + light * 0.4), city: Math.max(K.city, 0.45 + light * 0.25) };
     // soluções: o formato escolhido no recibo acende as lojas daquele tipo
     focus = lerp(focus, st.i === 2 && st.t < 0.5 && focusId ? 1 : 0, 0.08);
 
-    const busy = first || scrolled || drag.on || Math.abs(drag.yaw) > 0.002 || pulse > 0.02 || light > 0.001 && light < 0.999 ||
+    // acenda a rua: a câmera chega perto da loja escolhida; projetos: olha para a loja do mesmo ramo
+    const foco = st.i === CAP_RUA && st.t < 0.5 ? ativa : st.i === LAST - 1 && st.t < 0.5 ? projeto : "";
+    const lojaFoco = foco ? shops.find((s) => s.spec.id === foco) : undefined;
+    if (lojaFoco) alvoX = chega < 0.05 ? lojaFoco.cx : lerp(alvoX, lojaFoco.cx, 0.12);
+    chega = lerp(chega, lojaFoco ? 1 : 0, 0.07);
+    if (chega > 0.002) {
+      const perto = st.i === CAP_RUA ? { z: 19, y: 3.6, ty: 3.1, x: alvoX * 0.96 } : { z: 17, y: 4.4, ty: 2.6, x: alvoX * 0.9 - 3 };
+      const w = smooth(chega);
+      K = { ...K, pos: [lerp(K.pos[0], perto.x, w), lerp(K.pos[1], perto.y, w), lerp(K.pos[2], perto.z, w)], tgt: [lerp(K.tgt[0], alvoX, w), lerp(K.tgt[1], perto.ty, w), K.tgt[2]] };
+    }
+
+    const busy = first || scrolled || drag.on || Math.abs(drag.yaw) > 0.002 || pulse > 0.02 || light > 0.001 && light < 0.999 || gente.mexe() ||
       performance.now() - lastInput < 600 || keyDistance(K) > 0.02 || shops.some((s) => s.hover > 0.01 && s.hover < 0.99);
     const interval = busy ? (mobile ? 1 / 30 : 0) : (mobile ? 1 / 15 : 1 / 30);
     if (!first && now - lastRender < interval - 0.002) return;
@@ -442,7 +525,9 @@ export function createWorld(refs: WorldRefs): (() => void) | null {
     camera.position.copy(tgtV).add(off);
     camera.position.y = Math.max(0.6, camera.position.y - mouse.sy * 0.6);
     camera.lookAt(tgtV);
-    camera.setViewOffset(W, H, isN ? 0 : -cur.shift * W, isN ? -0.1 * H * edgeKey : -cur.shiftY * H, W, H);
+    // no celular, em "Acenda a Rua" a cena sobe: o painel ocupa a metade de baixo
+    const naRua = st.i === CAP_RUA ? 1 - smooth(clamp(st.t)) : st.i + 1 === CAP_RUA ? smooth(clamp(st.t)) : 0;
+    camera.setViewOffset(W, H, isN ? 0 : -cur.shift * W, isN ? H * (naRua * 0.22 - 0.1 * edgeKey * (1 - naRua)) : -cur.shiftY * H, W, H);
 
     // mouse sobre uma loja: ela acende e mostra quem é (raio só depois que o ponteiro mexe)
     if (fine && mouse.has && mouse.moved && hits.length) {
@@ -467,7 +552,7 @@ export function createWorld(refs: WorldRefs): (() => void) | null {
         level = clamp(cur.rival * 0.85 + pulse * 0.4 + 0.15);
       } else {
         const at = LIGHTS_AT[s.spec.id] ?? 0.5;
-        level = Math.max(clamp((city - at) * 3), s.hover * 0.95, SOLUTION_OF[s.spec.id] === focusId ? focus : 0);
+        level = Math.max(clamp((city - at) * 3), s.hover * 0.95, SOLUTION_OF[s.spec.id] === focusId ? focus : 0, acesas.has(s.spec.id) ? 0.95 : 0, st.i === LAST - 1 && projeto === s.spec.id ? 1 : 0);
       }
       if (Math.abs(level - s.level) > 0.002) {
         s.level = level;
@@ -481,18 +566,63 @@ export function createWorld(refs: WorldRefs): (() => void) | null {
       (pool.material as MeshBasicMaterial).opacity = 0.2 + city * 0.2;
     }
     const growth = smooth(clamp((city - 0.7) / 0.25));
+    // crescimento: cada recurso da lista acende um anúncio da rua; o telão é o último
+    const etapa = st.i < CRESCER ? 0 : st.i > CRESCER ? 1 : (() => {
+      const m = marks[CRESCER];
+      return m && m.e - m.s > 160 ? clamp((window.scrollY - m.s) / ((m.e - m.s) * 0.85)) : 1;
+    })();
+    const naVez = (i: number) => smooth(clamp(etapa * 7.5 - i));
     if (ambiente) {
       ambiente.andar(now);
       // os anúncios ficam na penumbra e acendem no capítulo do crescimento; o recado acende em âmbar
-      for (const m of ambiente.outdoors) {
-        if (m.userData.recado) m.color.copy(DARK).lerp(AMBER, 0.12 + growth * 0.88);
-        else m.color.setScalar(0.16 + city * 0.1 + growth * 0.7);
+      ambiente.outdoors.forEach((m, i) => {
+        const g = growth * naVez(i);
+        if (m.userData.recado) m.color.copy(DARK).lerp(AMBER, 0.12 + g * 0.88);
+        else m.color.setScalar(0.16 + city * 0.1 + g * 0.7);
+      });
+      const n = st.i === CRESCER ? Math.round(etapa * 7.5) : -1;
+      if (n !== ultimo) {
+        ultimo = n;
+        recursos.forEach((el, i) => { el.dataset.lit = String(n > i || n < 0); });
       }
     }
-    if (screen) { screen.uniforms.uI.value = growth; screen.uniforms.uT.value = now; }
+    if (screen) { screen.uniforms.uI.value = growth * naVez(6); screen.uniforms.uT.value = now; }
     if (viva) {
       for (const m of viva.luzes) m.emissiveIntensity = 0.55 + city * 0.35;
       for (const m of viva.cres) m.emissiveIntensity = growth * 0.9;
+    }
+
+    // entardecer → noite; gente, pedidos e o interior
+    anoitecer(cur.noite);
+    if (pronto && you && rival) {
+      const abertas = shops.filter((s) => s.level > 0.6 && (s !== you || cur.grow > 0.8));
+      gente.andar(now, dt, abertas, cur.gente);
+      const portaYou = gente.porta(you);
+      const visivel = 1 - cur.dentro * 3;
+      const rota: [string, Passo[]] =
+        visivel <= 0 ? ["dentro", []]
+        : st.i <= 1 && !(st.i === 1 && st.t > 0.5) ? ["passa", rotaPassaReto(portaYou, gente.porta(rival))]
+        : st.i === CAP_RUA || st.i === 2 || st.i === 1 ? (() => {
+            const id = st.i === CAP_RUA ? ativa : SOLUTION_LOJA[focusId] ?? "lancheria";
+            const s = shops.find((x) => x.spec.id === id);
+            return s ? [`loja:${id}`, rotaEntra(gente.porta(s), -6)] as [string, Passo[]] : ["nada", []] as [string, Passo[]];
+          })()
+        : cur.you > 0.6 && cur.grow > 0.8 ? ["entra", rotaEntra(portaYou)]
+        : st.i === METHOD || st.i === LAST ? ["espera", rotaEspera(portaYou - 3.4, "lupa", "Cliente procurando")]
+        : ["nada", []];
+      const gp = gente.guiar(rota[0], rota[1], now, dt);
+      if (gp.fala !== falaGuia) { falaGuia = gp.fala; if (gp.fala) tagGuiaTxt.textContent = gp.fala; }
+      const mostra = !isN && gp.fala && (st.i <= 1 || st.i === METHOD || st.i === LAST) && cur.dentro < 0.1 ? gp.e : 0;
+      falaOp = lerp(falaOp, mostra, 1 - Math.exp(-dt * 8));
+      placeTag(tagGuia, gp.x, 1.75, gp.z, falaOp);
+      pedidos?.(cur.pedidos * cur.you, now);
+      const abrir = smooth(clamp(cur.dentro * 1.6));
+      interior?.set(cur.you, cur.dentro > 0.01);
+      you.vidro(1 - abrir * 0.94);
+      if (interior && dentroDono && dentroCliente) {
+        dentroDono.por(interior.dono.x, interior.dono.z, abrir, 0, now);
+        dentroCliente.por(interior.cliente.x, interior.cliente.z, abrir, 0, now);
+      }
     }
 
     // a loja do visitante: diagnóstico e pino
@@ -513,7 +643,8 @@ export function createWorld(refs: WorldRefs): (() => void) | null {
     yPin.scale.setScalar(Math.max(0.001, eb * PIN));
     yPin.position.set(pinXZ.you[0], roofY.you + 0.1 + Math.sin(now * 2) * 0.1, pinXZ.you[1]);
     rPin.position.set(pinXZ.rival[0], roofY.rival + 0.1 + Math.sin(now * 2 + 1) * 0.1, pinXZ.rival[1]);
-    rPin.scale.setScalar(PIN * (1 + pulse * 0.35));
+    // de perto (método) o pino do vizinho encolhe, para não cobrir a cena
+    rPin.scale.setScalar(Math.max(0.001, PIN * (1 + pulse * 0.35) * clamp((camera.position.distanceTo(rPin.position) - 8) / 5)));
 
     // véus e etiquetas
     setOp(veilS, isN ? 0 : cur.veilS);
@@ -532,7 +663,10 @@ export function createWorld(refs: WorldRefs): (() => void) | null {
     if (tagged !== shopTagFor) {
       shopTagFor = tagged;
       if (tagged) {
-        tagShopTxt.textContent = `${tagged.spec.label} · ${tagged.spec.solution ?? ""}`;
+        const ficha = ruaShop(tagged.spec.id);
+        tagShopName.textContent = tagged.spec.label;
+        tagShopDor.textContent = ficha ? `${ficha.dono}: “${ficha.dor}”` : "";
+        tagShopSol.textContent = tagged.spec.solution ?? "";
         tagShop.href = tagged.spec.href ?? "#";
       }
       tagShop.dataset.on = String(Boolean(tagged));

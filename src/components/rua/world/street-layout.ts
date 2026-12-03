@@ -17,7 +17,7 @@ export const SPECS: ShopSpec[] = [
   { id: "ferragem", fachada: ["fach_ferragem_"], tom: 0xffe6c4, sign: "FERRAGEM DO MARCOS", icone: "martelo", label: "Ferragem do Marcos", solution: "Catálogo online", href: "/solucoes/catalogo-online" },
   { id: "moda", fachada: ["fach_moda_"], sign: "LU MODAS", icone: "camiseta", label: "Lu Modas", solution: "Loja virtual", href: "/solucoes/loja-virtual" },
   // a do visitante: o mercadinho, com a porta de enrolar do modelo, enquanto não houver fach_voce_
-  { id: "voce", fachada: ["fach_voce_", "fach_mercadinho_"], sign: "SEU NEGÓCIO", icone: "loja", label: "Seu negócio", solution: "Comece por aqui", href: "/contato?interest=nao-sei&source=hero#orcamento", role: "you" },
+  { id: "voce", fachada: ["fach_voce_", "fach_mercadinho_"], sign: "SEU NEGÓCIO", icone: "loja", porta: -0.55, label: "Seu negócio", solution: "Comece por aqui", href: "/contato?interest=nao-sei&source=hero#orcamento", role: "you" },
   { id: "cafe", fachada: ["fach_cafe_"], sign: "CAFÉ DA PRAÇA", icone: "cafe", label: "Café da Praça", solution: "Cardápio online", href: "/solucoes/cardapio-online", role: "rival" },
 ];
 

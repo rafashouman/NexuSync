@@ -89,7 +89,7 @@ const plain = (v) => JSON.parse(JSON.stringify(v));
   const hero = plain(cam.cameraKeys[0]);
   cam.moverRua(20);
   assert.equal(cam.cameraKeys[1].pos[0], 13, 'dor acompanha a loja');
-  assert.equal(cam.cameraKeys[7].tgt[0], 20.5, 'final acompanha a loja');
+  assert.equal(cam.cameraKeys[8].tgt[0], 20.5, 'final acompanha a loja');
   assert.equal(cam.methodKey(0).tgt[0], 20, 'método gira em volta da loja');
   assert.deepEqual(plain(cam.cameraKeys[0]), hero, 'hero não depende da loja');
   cam.ajustarCamera(0, [1, 2, 3], undefined);
@@ -178,6 +178,15 @@ const plain = (v) => JSON.parse(JSON.stringify(v));
   const carro = lib.preparar(gravar('veic_carro_01.glb', grande));
   assert.deepEqual(carro.json.nodes[carro.json.scenes[0].nodes[0]].scale, [0.1, 0.1, 0.1]);
   fs.rmSync(tmp, { recursive: true, force: true });
+
+  // as peças do interior citadas em efeitos.ts estão nos pacotes que o site baixa, e toda loja de "Acenda a Rua" existe na quadra
+  const naHome = new Set(['base', 'home'].flatMap((p) => indice.pacotes[p].pecas));
+  const citadas = [...fs.readFileSync('src/components/rua/world/efeitos.ts', 'utf8').matchAll(/por\("(int_[a-z0-9_]+)"/g)].map((m) => m[1]);
+  assert.ok(citadas.length > 2, 'efeitos.ts cita as peças do interior');
+  for (const p of citadas) assert.ok(naHome.has(p), `${p} está no pacote base ou home`);
+  const lojas = [...fs.readFileSync('src/data/ruaShops.ts', 'utf8').matchAll(/id: "([a-z]+)"/g)].map((m) => m[1]);
+  const lotes = load('src/components/rua/world/street-layout.ts').SPECS.map((x) => x.id);
+  for (const id of lojas) assert.ok(lotes.includes(id), `${id} tem lote na quadra`);
 
   console.log('Passed: nomes, papéis e pontos (iguais no site e no script), escolha de peças, layout, câmeras móveis e conferência dos pacotes.');
 })().catch((err) => { console.error(err); process.exit(1); });

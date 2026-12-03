@@ -151,7 +151,7 @@ Objetos vazios (Add → Empty → Plain Axes) com nome `ponto_`. O código lê a
 | Nome | O que marca |
 | --- | --- |
 | `ponto_lote_<segmento>` | o meio da frente de uma loja na quadra (ex.: `ponto_lote_lancheria`). A frente continua virada para a rua |
-| `ponto_camera_<capítulo>` e `ponto_alvo_<capítulo>` | de onde a câmera olha e para onde. Capítulos: `hero`, `dor`, `solucoes`, `gestao`, `crescimento`, `projetos`, `final` (o método gira sozinho em volta da sua loja) |
+| `ponto_camera_<capítulo>` e `ponto_alvo_<capítulo>` | de onde a câmera olha e para onde. Capítulos: `hero`, `dor`, `solucoes`, `rua` ("Acenda a Rua"), `gestao`, `crescimento`, `projetos`, `final` (o método gira sozinho em volta da sua loja) |
 | `ponto_cliente_inicio`, `ponto_cliente_fim` | trajeto do cliente. Reservado para quando houver personagens |
 
 Se você mover o lote `voce`, as câmeras dos capítulos dor, método, gestão e final acompanham sozinhas.
@@ -186,6 +186,8 @@ Um Empty chamado **`cena`** no pacote (`home` ou de página). Tudo que for filho
 ---
 
 ## 6. Personagens e carros
+
+> **Desde 03/12/2026 a rua usa pins no lugar de personagens** (`rua/world/pins.ts`). As regras abaixo ficam guardadas para o dia em que houver personagens; hoje nada delas é necessário. O interior da sua loja é montado no código (`efeitos.ts`) com `int_mercado_prateleira_01`, `int_loja_balcao_02` e `int_ferragem_caixa_01`.
 
 - **De 3 a 5 personagens**, cada um com função: o cliente com o celular aceso, o dono atrás do balcão e 2 ou 3 pedestres no crescimento.
 - **Um esqueleto só para todos**, com os mesmos nomes de ossos. As animações (`anim_parado`, `anim_andar`, `anim_celular`) vão num arquivo à parte, que serve para todos.

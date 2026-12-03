@@ -65,6 +65,9 @@
   background-attachment: fixed;
 }
 .noGl .tag { display: none; }
+.fallback { display: none; }
+.noGl > .fallback { display: block; position: fixed; left: 0; right: 0; bottom: 0; width: 100%; height: 44svh; opacity: 0.42; z-index: 0; pointer-events: none; -webkit-mask-image: linear-gradient(transparent, #000 40%); mask-image: linear-gradient(transparent, #000 40%); }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .tag { position: fixed; left: 0; top: 0; z-index: 2; pointer-events: none; opacity: 0; will-change: transform; font: 600 11px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); white-space: nowrap; }
 .tag > span { position: absolute; left: 0; bottom: 16px; transform: translateX(-50%); padding: 8px 11px; border-radius: 2px; background: rgba(var(--night-rgb), 0.82); border: 1px solid var(--line); }
@@ -73,13 +76,75 @@
 .tagRival > span { border-color: rgba(var(--signal-rgb), 0.7); }
 .tagRival i { background: var(--signal); box-shadow: 0 0 10px var(--signal); }
 .tagYou > span { border-color: rgba(var(--amber-rgb), 0.7); }
+.tagYou[data-on="false"] > span { transform: translateX(-16%); }
 .tagYou i { background: var(--dim); }
 .tagYou[data-on="true"] i { background: var(--amber); box-shadow: 0 0 10px var(--amber); }
 .tagShop { z-index: 6; color: var(--ink); text-decoration: none; transition: opacity 0.2s; }
 .tagShop > span { border-color: rgba(var(--amber-rgb), 0.85); background: rgba(var(--night-rgb), 0.92); padding: 9px 12px; }
 .tagShop i { background: var(--amber); box-shadow: 0 0 10px var(--amber); }
 .tagShop em { font-style: normal; color: rgb(var(--amber-rgb)); margin-left: 8px; }
+.tagGuia { z-index: 3; }
+.tagGuia > span { border-color: rgba(var(--signal-rgb), 0.7); background: rgba(var(--night-rgb), 0.9); letter-spacing: 0.02em; text-transform: none; font: 600 12px/1 var(--body); border-radius: 12px; padding: 8px 12px; }
+.tagShop > span { display: grid; gap: 7px; text-align: left; white-space: normal; width: 250px; text-transform: none; letter-spacing: 0; }
+.tagShop b { font: 700 15px/1.2 var(--body); }
+.tagShop small { font: 400 13px/1.35 var(--body); color: var(--mute); }
+.tagShop em { margin: 0; font: 600 12px/1.3 var(--body); }
 .tagShop:hover > span, .tagShop:focus-visible > span { background: rgba(var(--amber-rgb), 0.16); }
+
+/* ---------- acenda a rua: as fachadas são botões; a rua acende atrás ---------- */
+.acendaSec { position: relative; z-index: 3; min-height: 100svh; display: flex; }
+.acendaSec::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(var(--night-rgb), 0.8), rgba(var(--night-rgb), 0) 34%, rgba(var(--night-rgb), 0) 52%, rgba(var(--night-rgb), 0.9) 92%); }
+.acendaGrid { position: relative; width: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: 36svh; padding-block: 104px 24px; }
+.rua .acendaHead h2 { font-size: clamp(24px, 2.6vw, 38px); max-width: none; margin: 0; }
+.acenda { border: 1px solid var(--line); border-radius: 6px; background: rgba(var(--night-rgb), 0.82); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); padding: 18px 20px; display: grid; gap: 14px; }
+.acendaBar { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; justify-content: space-between; }
+.acendaCount { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font: 500 14px var(--body); color: var(--mute); }
+.acendaCount b { color: var(--amber); font-weight: 700; }
+.acendaDots { display: inline-flex; gap: 6px; }
+.acendaDots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(150, 176, 255, 0.22); transition: background-color 0.4s, box-shadow 0.4s; }
+.acendaDots i[data-on="true"] { background: var(--amber); box-shadow: 0 0 10px rgba(var(--amber-rgb), 0.8); }
+.acendaSom { border: 1px solid var(--line); background: none; color: var(--ink); border-radius: 2px; padding: 9px 14px; font: 500 13px var(--body); cursor: pointer; }
+.acendaSom[aria-pressed="true"] { border-color: rgba(var(--signal-rgb), 0.8); color: var(--signal); }
+.acendaLojas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.acendaLoja { position: relative; width: 100%; min-height: 64px; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 4px; background: rgba(var(--navy-rgb), 0.8); color: var(--mute); font: 600 13px/1.25 var(--body); text-align: left; cursor: pointer; transition: color 0.3s, border-color 0.3s, background-color 0.3s, translate 0.2s; }
+.acendaLoja svg { width: 22px; height: 22px; flex: none; }
+.acendaLoja:hover:not(:disabled) { translate: 0 -2px; border-color: rgba(var(--amber-rgb), 0.6); color: var(--ink); }
+.acendaLoja[data-lit="true"] { color: var(--amber); border-color: rgba(var(--amber-rgb), 0.55); background: rgba(var(--amber-rgb), 0.1); box-shadow: 0 -10px 26px -14px rgba(var(--amber-rgb), 0.9); }
+.acendaLoja[aria-pressed="true"] { outline: 2px solid var(--amber); outline-offset: 2px; }
+.acendaLoja:disabled { opacity: 0.45; cursor: not-allowed; border-style: dashed; }
+.acendaFicha { min-height: 52px; padding-right: 48px; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; justify-content: space-between; }
+.ficha { flex: 1 1 520px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) auto; gap: 8px 28px; align-items: center; animation: fichaIn 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.fichaDono { margin: 0; color: var(--mute); font-size: 15px; }
+.fichaDono b { display: block; color: var(--ink); font-weight: 600; }
+.fichaFrase { margin: 0; font: 700 18px/1.25 var(--display); }
+.fichaFrase small { display: block; margin-bottom: 3px; font: 600 12px var(--body); color: var(--amber); }
+.fichaVazia { margin: 0; color: var(--mute); font-size: 15px; }
+.fichaVazia button { border: 0; background: none; padding: 6px 0; color: var(--amber); font: 600 15px var(--body); cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+@keyframes fichaIn { from { opacity: 0; translate: 0 8px; } }
+@media (max-width: 1100px) {
+  .acendaLojas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ficha { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+@media (max-width: 700px) {
+  .acendaGrid { gap: 30svh; padding-block: 96px 20px; }
+  .acenda { padding: 14px; gap: 10px; }
+  .acendaFicha { padding-right: 0; }
+  .acendaLojas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .acendaLojas li:last-child { grid-column: 1 / -1; }
+  .acendaLoja { min-height: 48px; padding: 8px 10px; font-size: 12.5px; }
+  .acendaLoja svg { width: 18px; height: 18px; }
+  .ficha { grid-template-columns: minmax(0, 1fr); flex-basis: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .ficha { animation: none; } }
+
+/* final: três linhas e o nome no letreiro */
+.manifesto { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 4px; color: var(--mute); font-size: 17px; }
+.manifesto li:last-child { color: var(--amber); font-weight: 600; }
+.letreiro { margin-top: 24px; display: grid; gap: 8px; max-width: 440px; }
+.letreiro label { font-weight: 600; font-size: 15px; }
+.letreiro input { width: 100%; padding: 15px 16px; border: 1px solid rgba(var(--amber-rgb), 0.5); border-radius: 2px; background: rgba(var(--night-rgb), 0.8); color: var(--ink); font: 600 18px var(--body); text-transform: uppercase; }
+.letreiro input::placeholder { color: var(--dim); text-transform: none; font-weight: 400; font-size: 16px; }
+.letreiro p { margin: 0; font-size: 13px; color: var(--mute); }
 
 /* ---------- header ---------- */
 .nav { position: fixed; top: env(safe-area-inset-top, 0px); left: 0; right: 0; z-index: 45; background: rgba(var(--night-rgb), 0.62); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid rgba(150, 176, 255, 0.08); }
@@ -427,6 +492,8 @@
 .alsoDesign .floorLink { margin-top: 0; margin-left: 4px; }
 .base { border-color: rgba(var(--amber-rgb), 0.55); background: rgba(var(--amber-rgb), 0.08); }
 .base .floorN { color: var(--amber); }
+.floor[data-lit="true"] .floorN { color: var(--amber); text-shadow: 0 0 22px rgba(var(--amber-rgb), 0.6); }
+.floorN { transition: color 0.5s, text-shadow 0.5s; }
 
 /* ---------- cards em movimento: respiração em onda, pulso ao acender e anel que se espalha ----------
    Usa a propriedade `scale` (não `transform`) para não brigar com as transições de entrada e de hover. */

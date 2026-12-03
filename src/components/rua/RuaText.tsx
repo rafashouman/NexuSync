@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { trackAnalyticsEvent } from "@/lib/analytics";
 
 /**
  * Text motion of the home, all scroll-triggered and skipped with reduced motion:
@@ -74,6 +75,16 @@ function splitWords(el: HTMLElement): HTMLElement[] {
 }
 
 export function RuaText() {
+  // demonstrações abertas a partir das páginas da rua (só o caminho da demonstração)
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const link = (e.target as Element | null)?.closest?.<HTMLAnchorElement>('a[href^="/templates/"]');
+      if (link) trackAnalyticsEvent({ eventName: "demo_aberta", demo: link.getAttribute("href")!.slice(11).split(/[?#]/)[0] });
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
+
   useEffect(() => {
     const root = document.querySelector<HTMLElement>("[data-rua-root]");
     if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;

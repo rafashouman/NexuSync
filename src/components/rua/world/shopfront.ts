@@ -15,6 +15,8 @@ import {
   WebGLRenderer,
 } from "three";
 import { montarChao, montarTrecho, type Ambiente } from "./ambiente";
+import { montarCeu, montarPedidos } from "./efeitos";
+import { criarGente, rotaEntra } from "./pins";
 import { criarPino, iluminar, loadKit, montarCena, placeShop, radialTexture, raw, type Kit, type Shop, type ShopSpec } from "./street-kit";
 import { SPECS } from "./street-layout";
 
@@ -55,13 +57,17 @@ export function createShopfront({ canvas, root, kind }: { canvas: HTMLCanvasElem
   scene.background = NIGHT;
   scene.fog = new FogExp2(NIGHT, 0.03);
   const camera = new PerspectiveCamera(34, W / H, 0.1, 200);
-  iluminar(scene);
+  const luz = iluminar(scene);
   const textures: Texture[] = [];
   const glow = radialTexture();
   textures.push(glow);
   const family = getComputedStyle(root).getPropertyValue("--font-rua-display").trim() || "system-ui, sans-serif";
 
+  // entardecer que vira noite conforme a página desce; gente em pins na calçada
+  const anoitecer = montarCeu(scene, textures, luz);
   montarChao(scene, textures);
+  const gente = criarGente(scene, textures, { glow, reduce });
+  let pedidos: ((f: number, t: number) => void) | null = null;
 
   let kit: Kit | null = null;
   let focus: Shop | null = null;
@@ -102,6 +108,10 @@ export function createShopfront({ canvas, root, kind }: { canvas: HTMLCanvasElem
       lamps = ambiente.lamps.map((l) => l.sprite);
     }
     [focus, ...sides].forEach((s) => s.andares.forEach((m) => { m.emissiveIntensity = 0.26; }));
+
+    for (const s of [focus, ...sides]) if (s.spec.icone) gente.dono(s, s.spec.icone, 1.2);
+    gente.povoar(narrow() ? 3 : 6, focus.cx - 15, focus.cx + 15);
+    pedidos = montarPedidos(scene, glow, [{ x: gente.porta(focus), z: focus.face - 0.4 }], narrow() ? 10 : 18);
 
     const far = k.pontos.get("camera_longe")?.pos;
     const tgt = k.pontos.get("alvo")?.pos;
@@ -158,12 +168,18 @@ export function createShopfront({ canvas, root, kind }: { canvas: HTMLCanvasElem
     pin.scale.setScalar(Math.max(0.001, found * 0.5));
     pin.position.y = pinY + 0.1 + Math.sin(t * 2) * 0.1;
     ambiente?.andar(t);
+    if (focus) {
+      gente.andar(t, dt, [focus], clamp(age - 1.2) * 0.7);
+      gente.guiar(age > 1.6 || reduce ? "entra" : "nada", age > 1.6 || reduce ? rotaEntra(gente.porta(focus), 7) : [], t, dt);
+      pedidos?.(clamp((age - 3) / 2) * 0.7, t);
+    }
     if (focus?.topo && !reduce) focus.topo.rotation.y = t * 0.4;
     lamps.forEach((l) => { (l.material as SpriteMaterial).opacity = 0.45 + 0.1 * Math.sin(t * 1.3); });
 
     // câmera: chega perto conforme a página rola e acompanha o mouse
     const r = root.getBoundingClientRect();
     const scroll = clamp(-r.top / Math.max(1, r.height));
+    anoitecer(0.45 + scroll);
     mouse.sx = lerp(mouse.sx, fine && !reduce ? mouse.x : 0, 1 - Math.exp(-dt * 3));
     mouse.sy = lerp(mouse.sy, fine && !reduce ? mouse.y : 0, 1 - Math.exp(-dt * 3));
     const cx = focus?.cx ?? 0;
