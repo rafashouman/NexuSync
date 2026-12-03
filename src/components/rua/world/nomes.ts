@@ -1,4 +1,4 @@
-// Regras de nome dos pacotes da Rua Acesa (docs/Rua Acesa — guia de assets e nomes.md).
+// Regras de nome dos pacotes da Rua Acesa (docs/Rua Acesa — guia.md).
 // prefixo_grupo_nome_número · partes que o código controla com "__papel" · posições com "ponto_".
 // As mesmas listas estão em tools/rua-blender/pacotes-lib.mjs (o teste scripts/test-rua-nomes.cjs confere).
 

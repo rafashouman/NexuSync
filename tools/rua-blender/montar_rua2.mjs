@@ -5,7 +5,7 @@
 // Origem: tools/rua-blender/assets/pacotes/{base,home,catalogo,cardapio,loja}/*.glb (fora do Git; a pasta BKUP não é lida).
 // Saída: public/rua/models/rua-<pacote>.glb + rua-pacotes.json (o índice que o site lê).
 // Cada arquivo vira uma peça com o nome do arquivo. O que o site usa em cada página está em rua-uso.mjs.
-// Regras de nome e de exportação: docs/Rua Acesa — guia de assets e nomes.md.
+// Regras de nome e de exportação: docs/Rua Acesa — guia.md.
 import { execSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs";

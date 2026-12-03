@@ -1,5 +1,8 @@
 # Documento de Desenvolvimento — Template Luzinete Terapeuta (TRG)
 
+> **Situação (03/12/2026):** implementado em 27/11/2026 em `/templates/luzinete-terapeuta` (fora do catálogo e do Google); a agenda usa o motor `src/components/agenda/engine.ts`. Este é o documento de origem: onde diferir, vale o código.
+> **Pendente com a cliente** (em `src/components/luzinete/data.ts`): WhatsApp, e-mail, Instagram, endereço, formação, grade real, prazo de remarcação, pagamento e autorização para exibir no catálogo.
+
 Nov 26, 2026 · @Rafael
 
 ## 1. Visão geral

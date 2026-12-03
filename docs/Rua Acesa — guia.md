@@ -1,14 +1,107 @@
-# Rua Acesa: guia de assets e nomes
+# Rua Acesa: guia
 
-Como preparar no Blender os pacotes da Rua Acesa para que a rua se monte sozinha no site. O código lê os **prefixos** (o que é a peça), os **sufixos de papel** (a parte que acende, gira ou sobe) e os **pontos** (posições que você arrasta no Blender).
+Tudo sobre a rua 3D da home e das páginas internas. Atualizado em 03/12/2026. Reúne o plano da Rua Acesa 2, o guia de edição e o guia de assets.
 
-- Montar: `node tools/rua-blender/montar_rua2.mjs` (só conferir, sem gerar: `--conferir`).
-- Quem lê: `src/components/rua/world/nomes.ts` (regras de nome), `street-kit.ts` (carrega os pacotes e monta as fachadas), `ambiente.ts` (rua, calçada, carros, prédios, outdoors), `street.ts` (home) e `shopfront.ts` (páginas de solução).
-- O kit antigo (Synty direto, `rua-kit2.glb`) saiu em 03/12/2026. A pasta `BKUP` não é lida.
+- **Seções 1 a 5:** história, interações, onde mexer, desempenho, o que falta.
+- **Seções 6 a 13:** preparar assets no Blender.
+
+> **Toda loja merece estar acesa.** A rua é o universo; o pequeno comerciante é o protagonista; a NexuSync é a tecnologia que acende.
 
 ---
 
-## 1. Pacotes e pastas
+## 1. A história
+
+Uma quadra com sete fachadas, da esquerda para a direita. Donos e falas são fictícios (`src/data/ruaShops.ts`).
+
+| Loja | Dono | Dor | Solução |
+| --- | --- | --- | --- |
+| Empório da Célia | Dona Célia | Manda foto de tudo pelo WhatsApp | Catálogo |
+| Salão da Rê | Rê | Agenda no caderno | Agenda |
+| Lancheria do Tonho | Seu Tonho | Responde a mesma pergunta a noite toda | Cardápio |
+| Ferragem do Marcos | Marcos | Cliente quer medida e preço antes | Catálogo |
+| Lu Modas | Lu | A loja fecha às 19h, o Instagram não | Loja virtual |
+| Seu negócio | Você | Ninguém me encontra | Diagnóstico |
+| Café da Praça | O concorrente | Já está aceso | Cardápio |
+
+| Capítulo | Câmera e cena |
+| --- | --- |
+| 0 abertura | a rua ao entardecer; concorrente aceso, sua loja fechada |
+| 1 dor | sua porta baixada ao lado do concorrente |
+| 2 soluções | a solução escolhida acende as lojas daquele tipo |
+| 3 Acenda a Rua | a quadra de frente; a loja escolhida chega perto |
+| 4 método | órbita em volta da sua loja, que acende |
+| 5 gestão | a câmera entra na loja; painel sobre o interior |
+| 6 crescimento | plano aberto, outdoor e telão ligados |
+| 7 projetos | as lojas do bairro de perto |
+| 8 final | sua fachada apagada, que acende |
+
+**Cores:** âmbar `#FFB547` = aceso, ação, comprou. Azul-sinal `#5B97FF` = busca. Postes em branco frio. Sem lima e sem roxo.
+
+## 2. Interações
+
+- **Acenda a Rua:** acender as seis fachadas abre a sétima, a do visitante. Funciona por botões e teclado. Opcional.
+- **Seu nome no letreiro:** digitado no final, vai para o letreiro 3D e segue ao `/contato` por `sessionStorage`. Não entra em evento nem na URL.
+- **Pins no lugar de pessoas** (`pins.ts`): cinza passa, azul procura, âmbar comprou ou é dono, branco é a equipe. Passam reto pela loja fechada e entram na acesa.
+- **Pino da busca:** em 2D, de frente para a câmera, sobre a loja encontrada.
+- **Dia e noite** pela rolagem, **pedidos** em partículas âmbar, **interior** da loja na gestão.
+- **Som** opcional e suave, mudo por padrão.
+- **Páginas internas:** fachada do segmento nas soluções (`shopfront.ts`); palco com roteiro nas demais (`palco.ts`, `roteiros.ts`).
+
+**Regra de ouro:** nenhuma animação bloqueia texto, botão ou contato. Quem tem pressa lê como página comum.
+
+## 3. Onde mexer
+
+| Quero mudar | Arquivo em `src/components/rua/` |
+| --- | --- |
+| Textos e seções da home | `RuaHome.tsx` |
+| Donos, dores, frases e links das lojas | `src/data/ruaShops.ts` |
+| Câmera e estado de cada capítulo | `world/cameraKeys.ts` |
+| Ordem, placas e ícones das lojas | `world/street-layout.ts` |
+| Calçada, postes, carros, prédios, outdoors | `world/ambiente.ts` |
+| Céu, partículas de pedido, interior | `world/efeitos.ts` |
+| Pins e seus caminhos | `world/pins.ts` |
+| Ícones | `world/icones.ts` |
+| Topo das páginas de solução | `world/shopfront.ts` |
+| Palco das internas | `world/roteiros.ts` (cenas) e `world/palco.ts` (motor) |
+| A cena da home | `world/street.ts` |
+| Acenda a Rua, convite final, gestão | `AcendaRua.tsx`, `FinalLight.tsx`, `GestaoShowcase.tsx` |
+| Versão sem WebGL | `RuaFallback.tsx` |
+| O que entra nos pacotes | `tools/rua-blender/rua-uso.mjs` |
+
+Em `cameraKeys.ts`, cada chave segue a ordem dos `data-key`: `pos` e `tgt` (câmera e alvo), `shift`/`shiftY` (desloca a cena para caber o texto), `city`, `rival`, `you`, `pin`, `scan`, `grow`, `dentro` (o que acende e abre), `noite`, `gente`, `pedidos`, `veilS`/`veilF` (véus), `tagR`/`tagY` (etiquetas). Para ver: `npm run dev`.
+
+## 4. Desempenho
+
+| Item | Computador | Celular | Hoje |
+| --- | --- | --- | --- |
+| 3D baixado na home | até 2,5 MB | até 1,5 MB | base 656 KB + home 527 KB |
+| Triângulos na tela | até 150 mil | até 60 mil | 28 a 41 mil |
+| Desenhos por quadro | até 120 | até 70 | 53 a 83 no celular (passa em abertura, Acenda a Rua e crescimento) |
+
+O 3D carrega depois da página, pausa fora da tela, respeita menos movimento e tem ilustração quando não há WebGL.
+
+## 5. O que falta
+
+- [ ] Medir antes e depois no ar; testar em celular real.
+- [ ] Reduzir os desenhos por quadro nos três capítulos acima do limite.
+- [ ] Fachadas próprias: `fach_voce_`, `fach_pizzaria_`, `fach_papelaria_`.
+- [ ] Fliperama próprio e telão, quando houver asset.
+
+Sem personagens por enquanto: os pins ficam.
+
+---
+
+# Preparar assets no Blender
+
+O código lê os **prefixos** (o que é a peça), os **sufixos de papel** (a parte que acende, gira ou sobe) e os **pontos** (posições que você arrasta).
+
+- Montar: `node tools/rua-blender/montar_rua2.mjs` (só conferir: `--conferir`).
+- Quem lê: `world/nomes.ts` (regras), `street-kit.ts` (carrega e monta as fachadas).
+- A pasta `BKUP` não é lida.
+
+---
+
+## 6. Pacotes e pastas
 
 Você exporta para `tools/rua-blender/assets/pacotes/{base,home,cardapio,catalogo,loja}/` (fora do Git). O script decide o que vai para o site:
 
@@ -25,7 +118,7 @@ Você exporta para `tools/rua-blender/assets/pacotes/{base,home,cardapio,catalog
 - Cada peça entra **uma vez**. Quem repete (postes, árvores, sobrados) é o código ou a `cena`, com cópias ligadas (Alt+D).
 - O script grava `public/rua/models/rua-pacotes.json`, que diz ao site o que existe.
 
-## 2. Regras de exportação
+## 7. Regras de exportação
 
 **No Blender, antes de exportar:**
 1. **Metros, Z para cima** (padrão do Blender). Uma porta tem uns 2,2 m.
@@ -49,7 +142,7 @@ Você exporta para `tools/rua-blender/assets/pacotes/{base,home,cardapio,catalog
 - Transform: **+Y Up** ligado.
 - Data → Mesh: **Apply Modifiers** ligado. Compressão Draco tanto faz (o script refaz com meshopt).
 - Data → Material → Images: **WebP**.
-- Animação: só nos arquivos de personagem (`pers_`, `anim_`).
+- Animação: desligada.
 
 **Teto de peso por peça** (o script avisa quando passa):
 
@@ -61,11 +154,10 @@ Você exporta para `tools/rua-blender/assets/pacotes/{base,home,cardapio,catalog
 | Crescimento | 1.000 |
 | Fundo | 4.000 |
 | Carro | 6.000 |
-| Personagem | 2.000 triângulos e cerca de 30 ossos |
 
 ---
 
-## 3. Nomes
+## 8. Nomes
 
 **Formato:** `categoria_grupo_nome_número`, em português, minúsculo, sem acento, sem espaço, sem ponto.
 
@@ -77,10 +169,10 @@ Você exporta para `tools/rua-blender/assets/pacotes/{base,home,cardapio,catalog
 | `calc_` | calçada | `calc_poste_01`, `calc_banco_01` |
 | `rua_` | rua | `rua_semaforo_01`, `rua_ponto_onibus_01` |
 | `veic_` | veículo | `veic_moto_entrega_01`, `veic_carro_02` |
-| `pers_` | personagem | `pers_cliente_01`, `pers_dono_01` |
-| `anim_` | animação | `anim_parado`, `anim_andar`, `anim_celular` |
 | `cres_` | crescimento | `cres_outdoor_01`, `cres_telao_01` |
 | `fundo_` | prédio de fundo | `fundo_predio_01` |
+
+`pers_` e `anim_` continuam reconhecidos pelo código, mas sem uso: as pessoas da rua são pins.
 
 ### Fachadas e interiores: o segmento no nome
 
@@ -101,7 +193,7 @@ O código procura a fachada de cada loja pelo segmento. Use exatamente estes:
 
 O número escolhe a variação: se houver `_01` e `_02`, o código usa a de menor número. Letreiros: `let_barber_` (as placas com nome e ícone são desenhadas pelo código). Sobre a marquise: `fach_lancheria_hamburger_01`.
 
-**Hoje sem fachada própria:** `fach_voce_` (usa o mercadinho, com a porta de enrolar do modelo), `fach_pizzaria_` (usa o salão, na página de cardápio) e `fach_papelaria_` (não aparece). O café está sem `__luz` (vidro): o código põe uma luz de dentro atrás dos vãos. Basta exportar com esses nomes para entrarem.
+**Hoje sem fachada própria:** `fach_voce_` (usa o mercadinho, com a porta de enrolar do modelo), `fach_pizzaria_` (usa o salão, na página de cardápio) e `fach_papelaria_` (não aparece). Basta exportar com esses nomes para entrarem.
 
 **Andares:** objetos com `Stack` ou `andar` no nome acendem com a cidade, não com a loja.
 
@@ -136,7 +228,7 @@ Nas fachadas, `__luz` é o vidro: apagado quando a loja está fechada, âmbar qu
 
 ---
 
-## 4. Pontos: posições que você arrasta no Blender
+## 9. Pontos: posições que você arrasta no Blender
 
 Objetos vazios (Add → Empty → Plain Axes) com nome `ponto_`. O código lê a posição deles.
 
@@ -152,7 +244,6 @@ Objetos vazios (Add → Empty → Plain Axes) com nome `ponto_`. O código lê a
 | --- | --- |
 | `ponto_lote_<segmento>` | o meio da frente de uma loja na quadra (ex.: `ponto_lote_lancheria`). A frente continua virada para a rua |
 | `ponto_camera_<capítulo>` e `ponto_alvo_<capítulo>` | de onde a câmera olha e para onde. Capítulos: `hero`, `dor`, `solucoes`, `rua` ("Acenda a Rua"), `gestao`, `crescimento`, `projetos`, `final` (o método gira sozinho em volta da sua loja) |
-| `ponto_cliente_inicio`, `ponto_cliente_fim` | trajeto do cliente. Reservado para quando houver personagens |
 
 Se você mover o lote `voce`, as câmeras dos capítulos dor, método, gestão e final acompanham sozinhas.
 
@@ -173,7 +264,7 @@ Sem `ponto_lote_`, as lojas ficam encostadas nessa ordem, medidas pela parede de
 
 ---
 
-## 5. A `cena`: montar a rua arrastando
+## 10. A `cena`: montar a rua arrastando
 
 Um Empty chamado **`cena`** no pacote (`home` ou de página). Tudo que for filho dele entra no site **exatamente onde está** no Blender: postes, árvores, bancos, carros parados, prédios de fundo, outdoor.
 
@@ -185,19 +276,13 @@ Um Empty chamado **`cena`** no pacote (`home` ou de página). Tudo que for filho
 
 ---
 
-## 6. Personagens e carros
+## 11. Carros
 
-> **Desde 03/12/2026 a rua usa pins no lugar de personagens** (`rua/world/pins.ts`). As regras abaixo ficam guardadas para o dia em que houver personagens; hoje nada delas é necessário. O interior da sua loja é montado no código (`efeitos.ts`) com `int_mercado_prateleira_01`, `int_loja_balcao_02` e `int_ferragem_caixa_01`.
-
-- **De 3 a 5 personagens**, cada um com função: o cliente com o celular aceso, o dono atrás do balcão e 2 ou 3 pedestres no crescimento.
-- **Um esqueleto só para todos**, com os mesmos nomes de ossos. As animações (`anim_parado`, `anim_andar`, `anim_celular`) vão num arquivo à parte, que serve para todos.
-- Câmera a certa distância; quem pede menos movimento no sistema vê os bonecos parados.
-- **Comece com uma prova:** um personagem, três animações, andando de verdade na rua. Se não ficar bom, o plano B são bonecos estilo maquete, sem esqueleto.
-- **Carros:** rodas (`__roda`) e faróis (`__luz`) como filhos. Já há carros parados e passando na pista de cá (no computador; no celular e para quem pede menos movimento, só parados).
+Rodas (`__roda`) e faróis (`__luz`) como filhos. Há carros parados e passando na pista de cá (no celular e para quem pede menos movimento, só parados). O interior da loja do visitante é montado no código (`efeitos.ts`) com `int_mercado_prateleira_01`, `int_loja_balcao_02` e `int_ferragem_caixa_01`.
 
 ---
 
-## 7. Tipos de asset que ajudam a contar as histórias
+## 12. Tipos de asset que ajudam a contar as histórias
 
 | Para quê | O que buscar |
 | --- | --- |
@@ -212,7 +297,7 @@ Um Empty chamado **`cena`** no pacote (`home` ou de página). Tudo que for filho
 
 ---
 
-## 8. Conferência antes de exportar
+## 13. Conferência antes de exportar
 
 - [ ] Peças da biblioteca com prefixo certo, minúsculo, sem acento e sem `.001` (dentro da `cena`, o `.001` das cópias não atrapalha).
 - [ ] Um arquivo por peça, sem sobra de outra peça; frente para −Y; carro em metros.

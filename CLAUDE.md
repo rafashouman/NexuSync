@@ -1,6 +1,6 @@
 # NexuSync
 
-Site da agência NexuSync (Rafael Shouman): presença online, design com motion graphics, gestão de redes sociais e tráfego pago. Stack: Next.js 16 (App Router), React 19, Tailwind 4, three + @react-three/fiber/drei, framer-motion, MongoDB, nodemailer. Deploy automático na VPS via GitHub Actions a cada push na `main` (Docker).
+Site da agência NexuSync (Rafael Shouman): tecnologia para o comércio (catálogo, cardápio, loja virtual, plataforma de gestão), com design, motion, tráfego e apps como complementos. Stack: Next.js 16 (App Router), React 19, Tailwind 4 e CSS Modules, three.js (a Rua Acesa usa three direto), framer-motion nas demos, MongoDB, nodemailer. Deploy automático na VPS via GitHub Actions a cada push na `main` (`scripts/deploy-nexusync.sh`, serviço systemd `nexusync`).
 
 ## Regras de trabalho (não negociáveis)
 
@@ -22,14 +22,15 @@ Esta versão do Next tem mudanças que quebram o que você conhece. Antes de mex
 
 - `src/app/(site)`: site público e páginas internas. `(demos)` e `(demos-apps)`: demos e apps de exemplo. `admin`: painel (orçamentos). `actions`: server actions.
 - `src/components`, `src/data`, `src/lib`, `src/store`.
-- `docs/`: plano de desenvolvimento, personas e repertório criativo. Leia antes de decidir copy, posicionamento ou design.
-- `scripts/`: verificações (rotas públicas, validação de orçamento) e utilitários de mídia.
+- `docs/`: índice em `docs/README.md` (plano, Rua Acesa, marca e copy, personas, produtos). Leia antes de decidir copy, posicionamento ou design. Um assunto, um documento: atualize o existente em vez de criar outro.
+- `scripts/`: verificações (`check-public-routes.cjs`, `test-*.cjs`), deploy e utilitários de mídia.
+- `tools/rua-blender`: montagem dos pacotes 3D da rua.
 
 ## Posicionamento e copy
 
-- Foco em presença online e SEO orgânico. Ordem dos pilares, sempre: 1) presença online/sites, 2) design com motion graphics, 3) redes sociais, 4) tráfego pago por último.
-- Nunca inventar preços, descontos, depoimentos, urgência ou resultados. Sem depoimento provisório. Detalhes em `docs/Nosso repertório criativo.md`.
-- Preços vêm só de `src/data/sitePlans.ts`; nunca escreva valor à mão na página.
+- Tecnologia para o comércio: o carro-chefe é catálogo, cardápio e loja virtual, mais sites e landing pages. Design, motion, tráfego, busca no Google, gamificação e apps são complementos, com tráfego pago por último. Dor primeiro, sem jargão ("SEO" não aparece na página).
+- Nunca inventar preços, descontos, depoimentos, urgência ou resultados. Sem depoimento provisório. Módulo que não existe nunca aparece como disponível. Detalhes em `docs/Marca e copy.md`.
+- Preços vêm só de `src/data/` (`sitePlans.ts`, `appPlans.ts`, `designPlans.ts`, `marketingPlans.ts`); nunca escreva valor à mão na página.
 - Orçamento: use `QuoteLink` (`/contato?interest=…&source=…#orcamento`). WhatsApp: `waLink()` em `src/lib/site-config.ts`. Eventos: `trackAnalyticsEvent()` em `src/lib/analytics.ts`.
 
 ## Design
@@ -42,6 +43,6 @@ Esta versão do Next tem mudanças que quebram o que você conhece. Antes de mex
 ## Antes de dizer que terminou
 
 - Rode `npm run lint` e `npm run build` (usa webpack) quando a mudança tocar código.
-- Mudou páginas ou rotas públicas? Rode `node scripts/check-public-routes.cjs`. Mudou orçamento? `node scripts/test-quote-validation.cjs`.
+- Mudou páginas ou rotas públicas? Rode `node scripts/check-public-routes.cjs`. Mudou orçamento? `node scripts/test-quote-validation.cjs`. Mudou a rua? `node scripts/test-rua-nomes.cjs` e `test-rua-journey.cjs`. Mudou gestão, insights, agenda ou produtos? O `test-*.cjs` correspondente.
 - Páginas novas precisam de metadata, Open Graph, entrada no sitemap e structured data coerente com as existentes.
 - Atualize `docs/Nexusync_Plano_de_Desenvolvimento.md` quando concluir ou mudar uma etapa do plano.

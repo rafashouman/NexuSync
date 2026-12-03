@@ -1,6 +1,6 @@
 // Kit da Rua Acesa: carrega os pacotes exportados do Blender (public/rua/models/rua-<pacote>.glb, índice em
 // rua-pacotes.json, montados por tools/rua-blender/montar_rua2.mjs) e monta as fachadas com vidro, letreiro,
-// porta e luz que o código controla. Nomes, partes "__papel" e pontos: docs/Rua Acesa — guia de assets e nomes.md.
+// porta e luz que o código controla. Nomes, partes "__papel" e pontos: docs/Rua Acesa — guia.md.
 // Âmbar = negócio aceso; nada de lima nem roxo.
 import {
   AdditiveBlending,

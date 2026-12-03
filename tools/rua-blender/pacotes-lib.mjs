@@ -1,6 +1,6 @@
 // Leitura e conferência dos pacotes da Rua Acesa, sem dependências: lê o JSON de dentro do .glb e confere
 // nomes, transformações, tamanho e peso de cada peça. Usado por montar_rua2.mjs e por scripts/test-rua-nomes.cjs.
-// Regras: docs/Rua Acesa — guia de assets e nomes.md. As listas abaixo são as mesmas de src/components/rua/world/nomes.ts.
+// Regras: docs/Rua Acesa — guia.md. As listas abaixo são as mesmas de src/components/rua/world/nomes.ts.
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
