@@ -61,7 +61,7 @@ Esta fase cobre só a home. As rotas de demos, apps, templates, admin e as pági
 
 ### 3.3 Riscos encontrados
 
-1. **Deploy automático.** Todo push na `main` dispara `.github/workflows/deploy.yml`: `npm ci` → `lint` → `tsc --noEmit` → `scripts/test-quote-validation.cjs` → `build` → `deploy-nexusync` na VPS.
+1. **Deploy automático.** Todo push na `main` dispara `.github/workflows/deploy.yml`: `npm ci` → `lint` → `tsc --noEmit` → `scripts/test-quote-validation.cjs` → `build` → `deploy-nexusync` na VPS. O script está em `scripts/deploy-nexusync.sh` (instalação manual na VPS, ver cabeçalho do arquivo). Em 03/12/2026 o site caiu (502) porque o build rodava em cima da `.next` em produção; agora o build é feito em `/srv/apps/nexusync-build` e só é publicado se passar, com volta à versão anterior se o app não responder. A produção roda via systemd (`nexusync.service`), não via Docker.
 2. **Arquivos de deploy apagados na cópia local.** `Dockerfile`, `docker-compose.yml` e `.dockerignore` estão apagados, mas não commitados. O script da VPS provavelmente usa esses arquivos. **Commitar essas exclusões e dar push pode derrubar o deploy.** A limpeza de docs e previews é segura.
 3. **Next 16 tem mudanças incompatíveis** (aviso em `AGENTS.md`). Antes de escrever código, ler os guias em `node_modules/next/dist/docs/` sobre App Router, `cacheComponents` (ativo no `next.config.ts`), `dynamic` e metadata.
 4. **Peso da cena 3D.** Uma cena WebGL que cobre a página toda pode piorar LCP e INP no celular. Por isso existe o orçamento de performance da seção 6.4.
