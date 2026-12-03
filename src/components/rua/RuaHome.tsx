@@ -2,7 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { CommerceStories } from "./CommerceStories";
 import { ruaFonts } from "./fonts";
-import { managementModules, moduleStatusLabel, growthResources, platformLinks, projects } from "@/data/platform";
+import { growthResources, platformLinks, projects } from "@/data/platform";
+import { GestaoShowcase } from "./GestaoShowcase";
+import { FinalLight } from "./FinalLight";
 import { contactWhatsApp, EMAIL, faqs, phases, proposalHref, WA_DISPLAY } from "./content";
 import { ArrowIcon } from "./icons";
 import { PlanReceipt } from "./PlanReceipt";
@@ -184,30 +186,10 @@ export default function RuaHome() {
             <div>
               <p className={s.eyebrow}>Por trás de cada vitrine</p>
               <h2 data-rua-type="">Quem vende também <span className={s.hi} data-hi="">precisa de controle.</span></h2>
-              <p className={s.lead} data-rua-words="">Sua presença online é só o começo. Organize produtos, pedidos e estoque e acompanhe o seu negócio em um só lugar.</p>
-              <ul className={s.opsList} data-rua-stagger="">
-                {managementModules.map((module) => (
-                  <li key={module.id}>
-                    <span><b>{module.title}</b>{module.text}</span>
-                    <small data-status={module.status}>{moduleStatusLabel[module.status]}</small>
-                  </li>
-                ))}
-              </ul>
-              <Link href={platformLinks.gestao} className={s.floorLink}>Conhecer a plataforma →</Link>
+              <p className={s.lead} data-rua-words="">A vitrine acesa é o que o cliente vê. Por trás dela, um painel para cuidar de produtos, pedidos, estoque e resultados.</p>
             </div>
-            <div className={s.counter} role="img" aria-label="Painel do balcão: pedidos chegando, estoque sendo atualizado e produtos organizados">
-              <div className={s.counterHead}><span>Balcão · hoje</span><i>ao vivo</i></div>
-              <ol className={s.tickets} aria-hidden="true">
-                <li><b>#1042</b><span>2 X-salada · 1 refri</span><em>novo</em></li>
-                <li><b>#1041</b><span>Lista: 6 itens · orçamento</span><em>em preparo</em></li>
-                <li><b>#1040</b><span>1 camiseta M · entrega</span><em>enviado</em></li>
-              </ol>
-              <div className={s.stock} aria-hidden="true">
-                <p><span>Parafuso 6 mm</span><i style={{ "--w": "72%" } as React.CSSProperties} /></p>
-                <p><span>Pão brioche</span><i style={{ "--w": "38%" } as React.CSSProperties} /></p>
-                <p><span>Camiseta M</span><i style={{ "--w": "54%" } as React.CSSProperties} /></p>
-              </div>
-            </div>
+            <GestaoShowcase />
+            <Link href={platformLinks.gestao} className={s.floorLink}>Conhecer a plataforma →</Link>
           </div>
         </div>
       </section>
@@ -274,18 +256,20 @@ export default function RuaHome() {
         </div>
       </section>
 
-      {/* final */}
+      {/* final: a câmera para diante de uma fachada apagada; ela acende quando o visitante chega ao convite */}
       <section className={`${s.final} ${s.grab}`} id="final" data-key="7" data-rua-grab="">
         <div className={`${s.wrap} ${s.pad}`}>
-          <p className={s.eyebrow} style={{ justifyContent: "center" }}>A próxima fachada pode ser a sua</p>
-          <h2 data-rua-type="">Vamos <span className={s.hi} data-hi="">acender seu negócio?</span></h2>
-          <p className={`${s.lead} ${s.finalLead}`} data-rua-words="">Conte o que você vende. Nós ajudamos você a encontrar a estrutura digital certa para o seu comércio.</p>
-          <div className={s.ctas}>
-            <ProposalButton source="sites">Quero meu negócio online</ProposalButton>
-            <WhatsAppButton href={contactWhatsApp} />
+          <div className={s.finalCopy}>
+            <p className={s.eyebrow}>A próxima fachada pode ser a sua</p>
+            <h2 data-rua-type="">Vamos <span className={s.hi} data-hi="">acender seu negócio?</span></h2>
+            <p className={`${s.lead} ${s.finalLead}`} data-rua-words="">Conte o que você vende. Nós ajudamos você a encontrar a estrutura digital certa para o seu comércio.</p>
+            <FinalLight>
+              <ProposalButton source="sites">Quero meu negócio online</ProposalButton>
+              <WhatsAppButton href={contactWhatsApp} />
+            </FinalLight>
+            <p className={s.finalTag}>Sua marca. Seu espaço. Seu negócio.</p>
+            <p className={s.contact}><span>{EMAIL}</span><span>WhatsApp {WA_DISPLAY}</span></p>
           </div>
-          <p className={s.finalTag}>Sua marca. Seu espaço. Seu negócio.</p>
-          <p className={s.contact}><span>{EMAIL}</span><span>WhatsApp {WA_DISPLAY}</span></p>
         </div>
       </section>
 

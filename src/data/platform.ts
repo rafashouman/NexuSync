@@ -51,6 +51,11 @@ export const projects = [
     status: "Demonstração", href: "/templates/cardapio-lancheria",
   },
   {
+    kind: "demo", segment: "Hamburguerias", brand: "Kobra Burger Fire", solution: "Cardápio, cozinha e reservas",
+    text: "Pedido no balcão, tela de cozinha com cronômetro por pedido e reserva de mesas, numa operação de hamburgueria.",
+    status: "Demonstração", href: "/templates/reservas",
+  },
+  {
     kind: "demo", segment: "Delivery", brand: "Dog & Açaí", solution: "Mini cardápio",
     text: "Um cardápio enxuto, direto ao pedido no WhatsApp, para quem está começando.",
     status: "Demonstração", href: "/templates/dog-e-acai",

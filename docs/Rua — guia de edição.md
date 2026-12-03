@@ -1,3 +1,5 @@
+> **Desatualizado desde 30/11/2026.** A cidade descrita aqui (city.json, rua-kit.glb, montar_kit.py) foi trocada pela Rua Acesa 2: kit em `public/rua/models/rua-kit2.glb` (gerado por `node tools/rua-blender/montar_rua2.mjs`), lotes em `src/components/rua/world/street-layout.ts`, cena em `street.ts`, câmeras em `cameraKeys.ts`. Para trocar uma loja de lugar, nome ou letreiro, edite `street-layout.ts`.
+
 # Rua — guia de edição
 
 Como mexer sozinho na cidade 3D da home (Rua Acesa): cores, prédios, câmera, objetos 3D e texturas.

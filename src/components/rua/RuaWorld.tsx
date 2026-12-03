@@ -1,16 +1,22 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 import s from "./rua.module.css";
 
 /** Mounts the fixed 3D street. three.js is fetched after first paint and fully disposed on unmount. */
 export function RuaWorld() {
+  const router = useRouter();
+  const navigate = useRef((href: string) => router.push(href));
+  useEffect(() => { navigate.current = (href: string) => router.push(href); }, [router]);
   const canvas = useRef<HTMLCanvasElement>(null);
   const veilS = useRef<HTMLDivElement>(null);
   const veilF = useRef<HTMLDivElement>(null);
   const tagRival = useRef<HTMLDivElement>(null);
   const tagYou = useRef<HTMLDivElement>(null);
   const tagYouTxt = useRef<HTMLElement>(null);
+  const tagShop = useRef<HTMLAnchorElement>(null);
+  const tagShopTxt = useRef<HTMLElement>(null);
 
   useEffect(() => {
     let dispose: (() => void) | null = null;
@@ -22,8 +28,8 @@ export function RuaWorld() {
     if (!(probe.getContext("webgl2") || probe.getContext("webgl"))) { noGl(); return; }
     const start = () => {
       if (cancelled) return;
-      import("./world/scene").then(({ createWorld }) => {
-        if (cancelled || !canvas.current || !veilS.current || !veilF.current || !tagRival.current || !tagYou.current || !tagYouTxt.current) return;
+      import("./world/street").then(({ createWorld }) => {
+        if (cancelled || !canvas.current || !veilS.current || !veilF.current || !tagRival.current || !tagYou.current || !tagYouTxt.current || !tagShop.current || !tagShopTxt.current) return;
         dispose = createWorld({
           root,
           canvas: canvas.current,
@@ -32,6 +38,9 @@ export function RuaWorld() {
           tagRival: tagRival.current,
           tagYou: tagYou.current,
           tagYouTxt: tagYouTxt.current,
+          tagShop: tagShop.current,
+          tagShopTxt: tagShopTxt.current,
+          navigate: (href) => navigate.current(href),
         });
         if (!dispose) noGl();
       }).catch(noGl);
@@ -66,6 +75,10 @@ export function RuaWorld() {
       <div ref={tagYou} className={`${s.tag} ${s.tagYou}`} aria-hidden="true">
         <span><i /><b ref={tagYouTxt}>Fechado · seu negócio</b></span>
       </div>
+      {/* Loja da rua sob o mouse (ou tocada): quem é e qual solução atende. Os mesmos destinos existem como links na página. */}
+      <a ref={tagShop} className={`${s.tag} ${s.tagShop}`} href="#" tabIndex={-1} aria-hidden="true" data-rua-shoptag="">
+        <span><i /><b ref={tagShopTxt} /><em>→</em></span>
+      </a>
     </>
   );
 }

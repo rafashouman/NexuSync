@@ -1,15 +1,22 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowIcon } from "./icons";
 import { commerceSolutions as solutions } from "@/data/commerceSolutions";
 import { proposalHref } from "./content";
+import { FOCUS_EVENT } from "./events";
 import s from "./rua.module.css";
 
 export function PlanReceipt() {
   const [active, setActive] = useState(0);
   const solution = solutions[active];
+  // a rua acende as lojas do formato escolhido (catálogo: empório e ferragem; cardápio: lancheria e café; loja: moda)
+  useEffect(() => {
+    // também fica no <html>, para a cena que carregar depois saber a escolha atual
+    document.documentElement.dataset.ruaFocus = solution.id;
+    window.dispatchEvent(new CustomEvent(FOCUS_EVENT, { detail: solution.id }));
+  }, [solution.id]);
 
   return (
     <>

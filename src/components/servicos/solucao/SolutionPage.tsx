@@ -10,8 +10,10 @@ import { platformLinks } from "@/data/platform";
 import { breadcrumbs, serviceSchema } from "@/lib/seo";
 import { nexuSyncMetadata } from "@/lib/site-metadata";
 import c from "../lojas/commerce.module.css";
-import { VitrineWorld } from "../lojas/VitrineWorld";
-import { Cta, StorySteps, type StoryStep } from "../parts";
+import { Cta } from "../parts";
+import { ShopfrontHero } from "./ShopfrontHero";
+import { HeroPhone, SolutionStory } from "./StoryPhone";
+import st from "./story.module.css";
 import s from "../servico.module.css";
 
 type SolutionId = CommerceSolution["id"];
@@ -27,7 +29,6 @@ export function solutionMetadata(id: SolutionId) {
 export function SolutionPage({ id }: { id: SolutionId }) {
   const solution = byId(id);
   const others = commerceSolutions.filter((item) => item.id !== id);
-  const steps: StoryStep[] = solution.story.map(([tag, title, text]) => ({ tag, title, text, get: [] }));
 
   return (
     <>
@@ -36,20 +37,26 @@ export function SolutionPage({ id }: { id: SolutionId }) {
       <div className={`${r.rua} ${ruaFonts} ${s.page} ${c.page}`} data-rua-root="">
         <RuaText />
 
-        <section className={`${s.story} ${c.story}`} data-stage-root="" data-step="-1">
-          <VitrineWorld />
-          <div className={`${r.wrap} ${r.pad} ${s.hero}`}>
-            <p className={r.eyebrow}>{solution.title} · NexuSync</p>
-            <h1>{solution.headline} <span className={r.hi}>{solution.headlineHi}</span></h1>
-            <p className={r.lead}>{solution.lead}</p>
-            <div className={r.ctas}>
-              <Cta href={quote(solution.interest)}>{solution.cta}</Cta>
-              <Cta href={solution.demoHref} line>Experimentar a demonstração</Cta>
+        <section className={`${s.solid} ${st.heroSection}`}>
+          <ShopfrontHero kind={solution.id} />
+          <div className={`${r.wrap} ${r.pad} ${st.heroGrid}`}>
+            <div>
+              <p className={r.eyebrow}>{solution.title} · NexuSync</p>
+              <h1>{solution.headline} <span className={r.hi}>{solution.headlineHi}</span></h1>
+              <p className={r.lead}>{solution.lead}</p>
+              <div className={r.ctas}>
+                <Cta href={quote(solution.interest)}>{solution.cta}</Cta>
+                <Cta href={solution.demoHref} line>Experimentar a demonstração</Cta>
+              </div>
+              <p className={s.scrollHint} aria-hidden="true"><i />{solution.storyTitle}</p>
             </div>
-            <p className={s.scrollHint} aria-hidden="true"><i />{solution.storyTitle}</p>
+            <HeroPhone kind={solution.id} />
           </div>
-          <StorySteps steps={steps} label={solution.storyTitle} prefix="Momento" />
         </section>
+
+        <div className={s.solid}>
+          <SolutionStory kind={solution.id} moments={solution.story} title={solution.storyTitle} />
+        </div>
 
         <section className={`${r.sec} ${s.solid}`} id="recursos">
           <div className={`${r.wrap} ${r.pad}`}>
