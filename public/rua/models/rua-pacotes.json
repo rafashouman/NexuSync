@@ -2,18 +2,21 @@
   "pacotes": {
     "base": {
       "arquivo": "rua-base.glb",
-      "v": "e47b96d580",
-      "kb": 687,
+      "v": "03be3a4700",
+      "kb": 656,
       "pecas": [
         "fach_atm_01",
         "fach_aircon_01",
         "fach_cafe_01",
+        "fach_emporio_01",
+        "fach_ferragem_01",
+        "fach_lancheria_01",
+        "fach_mercadinho_01",
+        "fach_moda_01",
         "fach_residencial_01",
         "fach_residencial_02",
         "fach_salao_01",
         "let_barber_01",
-        "let_cafe_01",
-        "let_pizza_01",
         "let_street_main_01",
         "rua_banco_01",
         "rua_carrocinha_01",
@@ -33,15 +36,11 @@
         "rua_tree_01",
         "rua_tree_02",
         "rua_tree_03",
-        "fach_ferragem_01",
         "int_ferragem_caixa_01",
         "int_ferragem_caixa_03",
-        "fach_lancheria_01",
         "fach_lancheria_hamburger_01",
         "int_lancheria_cadeira_01",
-        "int_lancheria_mesa_01",
-        "fach_emporio_01",
-        "fach_moda_01"
+        "int_lancheria_mesa_01"
       ],
       "pontos": [],
       "cena": false

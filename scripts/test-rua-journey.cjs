@@ -33,7 +33,7 @@ for (const [viewport, track, sticky, inset] of [[720, 1368, 632, 88], [844, 1477
   assert.deepEqual([...reached], [1, 2, 3, 4], 'All four steps remain reachable');
   assert.equal(methodStep(methodProgress(inset, track, viewport, sticky, inset), 4), 1, 'Scrolling back restores step one');
   const last = methodKey(methodProgress(end, track, viewport, sticky, inset));
-  for (const feature of ['scan', 'grow', 'you', 'beam']) assert.equal(last[feature], 1, `The final 3D state includes ${feature}`);
+  for (const feature of ['scan', 'grow', 'you', 'pin']) assert.equal(last[feature], 1, `The final 3D state includes ${feature}`);
 }
 
 // Reduced motion and short screens use a natural-height list, without a manufactured scroll distance.

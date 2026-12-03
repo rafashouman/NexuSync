@@ -158,12 +158,21 @@ const plain = (v) => JSON.parse(JSON.stringify(v));
     fs.writeFileSync(file, Buffer.concat([head, txt]));
     return file;
   };
-  const cafe = lib.preparar(gravar('fach_cafe_01.glb', gltf([{ name: 'fach_cafe_01', mesh: 0 }, { name: 'SM_Stack', mesh: 0 }, { name: 'fach_moda_01', mesh: 0 }], [0, 1, 2], { materials: [{ normalTexture: { index: 0 } }], textures: [{ sampler: 0 }] })), new Set(['fach_cafe_01', 'fach_moda_01']));
+  const cafe = lib.preparar(gravar('fach_cafe_01.glb', gltf([{ name: 'fach_cafe_01', mesh: 0 }, { name: 'SM_Stack', mesh: 0, translation: [0, 3, 0] }, { name: 'fach_moda_01', mesh: 0 }], [0, 1, 2], { materials: [{ normalTexture: { index: 0 } }], textures: [{ sampler: 0 }] })), new Set(['fach_cafe_01', 'fach_moda_01']));
   const raiz = cafe.json.scenes[0].nodes.map((i) => cafe.json.nodes[i]);
   assert.equal(raiz.length, 1);
   assert.equal(raiz[0].name, 'fach_cafe_01');
   assert.deepEqual(raiz[0].children.map((i) => cafe.json.nodes[i].name), ['fach_cafe_01_corpo', 'SM_Stack'], 'a sobra de outra peça sai');
   assert.equal(cafe.json.materials[0].normalTexture, undefined);
+  // duas cores do mesmo andar no mesmo lugar: fica a escolhida (ou a última); o pino e a porta acompanham a peça
+  const dupla = (manter) => lib.preparar(gravar('fach_moda_01.glb', gltf([
+    { name: 'fach_moda_01', mesh: 0, children: [4] }, { name: 'andar_a', mesh: 0, translation: [0, 3, 0] }, { name: 'andar_b', mesh: 0, translation: [0, 3, 0] }, { name: 'ponto_pino' }, { name: 'fach_moda_01_porta' }, { name: 'ponto_camera_longe' },
+  ], [0, 1, 2, 3, 5])), new Set(), manter).json;
+  const nomesDe = (j) => j.nodes[j.scenes[0].nodes.at(-1)].children.map((i) => j.nodes[i].name);
+  assert.deepEqual(nomesDe(dupla({})), ['fach_moda_01_corpo', 'andar_b', 'ponto_pino']);
+  assert.deepEqual(nomesDe(dupla({ fach_moda_01: 'andar_a' })), ['fach_moda_01_corpo', 'andar_a', 'ponto_pino']);
+  assert.ok(dupla({}).nodes.some((n) => n.name === 'fach_moda_01__porta'), 'porta com um _ só vira papel');
+  assert.equal(dupla({}).nodes[dupla({}).scenes[0].nodes[0]].name, 'ponto_camera_longe', 'ponto de câmera continua solto');
   const grande = gltf([{ name: 'veic_carro_01', mesh: 0 }], [0]);
   grande.accessors[0] = acc([-12, 0, -25], [12, 18, 25]);
   const carro = lib.preparar(gravar('veic_carro_01.glb', grande));

@@ -8,17 +8,17 @@ import type { ShopSpec } from "./street-kit";
 export const GAP = 0.02;
 
 /** Largura das fachadas (para a estimativa antes de carregar). */
-export const WIDTH: Record<string, number> = { emporio: 8.7, salao: 5, lancheria: 5, ferragem: 10, moda: 5, voce: 5, cafe: 5.28 };
+export const WIDTH: Record<string, number> = { emporio: 8.7, salao: 5.3, lancheria: 5.3, ferragem: 10, moda: 5.3, voce: 5.3, cafe: 5.3 };
 
 export const SPECS: ShopSpec[] = [
-  { id: "emporio", fachada: ["fach_emporio_"], sign: "EMPÓRIO DA CÉLIA", signY: 3.05, label: "Empório da Célia", solution: "Catálogo online", href: "/solucoes/catalogo-online" },
-  { id: "salao", fachada: ["fach_salao_"], tom: 0xf2e6d8, sign: "SALÃO DA RÊ", wallSign: ["let_barber_"], label: "Salão da Rê", solution: "Agenda online", href: "/apps" },
-  { id: "lancheria", fachada: ["fach_lancheria_"], tom: 0xffc7a8, sign: "LANCHERIA DO TONHO", topo: ["fach_lancheria_hamburger_01"], topoScale: 0.55, label: "Lancheria do Tonho", solution: "Cardápio online", href: "/solucoes/cardapio-online" },
-  { id: "ferragem", fachada: ["fach_ferragem_"], tom: 0xffe6c4, sign: "FERRAGEM DO MARCOS", label: "Ferragem do Marcos", solution: "Catálogo online", href: "/solucoes/catalogo-online" },
-  { id: "moda", fachada: ["fach_moda_"], tom: 0xc8d4e0, sign: "LU MODAS", label: "Lu Modas", solution: "Loja virtual", href: "/solucoes/loja-virtual" },
-  // a fachada do visitante usa o térreo do salão enquanto não houver fach_voce_
-  { id: "voce", fachada: ["fach_voce_", "fach_salao_"], tom: 0xffe0b8, sign: "SEU NEGÓCIO", label: "Seu negócio", solution: "Comece por aqui", href: "/contato?interest=nao-sei&source=hero#orcamento", role: "you" },
-  { id: "cafe", fachada: ["fach_cafe_"], letras: ["let_cafe_"], letrasScale: 1.25, label: "Café da Praça", solution: "Cardápio online", href: "/solucoes/cardapio-online", role: "rival" },
+  { id: "emporio", fachada: ["fach_emporio_"], sign: "EMPÓRIO DA CÉLIA", icone: "cesta", signY: 3.05, label: "Empório da Célia", solution: "Catálogo online", href: "/solucoes/catalogo-online" },
+  { id: "salao", fachada: ["fach_salao_"], sign: "SALÃO DA RÊ", icone: "tesoura", wallSign: ["let_barber_"], label: "Salão da Rê", solution: "Agenda online", href: "/apps" },
+  { id: "lancheria", fachada: ["fach_lancheria_"], sign: "LANCHERIA DO TONHO", icone: "hamburguer", topo: ["fach_lancheria_hamburger_01"], topoScale: 0.45, label: "Lancheria do Tonho", solution: "Cardápio online", href: "/solucoes/cardapio-online" },
+  { id: "ferragem", fachada: ["fach_ferragem_"], tom: 0xffe6c4, sign: "FERRAGEM DO MARCOS", icone: "martelo", label: "Ferragem do Marcos", solution: "Catálogo online", href: "/solucoes/catalogo-online" },
+  { id: "moda", fachada: ["fach_moda_"], sign: "LU MODAS", icone: "camiseta", label: "Lu Modas", solution: "Loja virtual", href: "/solucoes/loja-virtual" },
+  // a do visitante: o mercadinho, com a porta de enrolar do modelo, enquanto não houver fach_voce_
+  { id: "voce", fachada: ["fach_voce_", "fach_mercadinho_"], sign: "SEU NEGÓCIO", icone: "loja", label: "Seu negócio", solution: "Comece por aqui", href: "/contato?interest=nao-sei&source=hero#orcamento", role: "you" },
+  { id: "cafe", fachada: ["fach_cafe_"], sign: "CAFÉ DA PRAÇA", icone: "cafe", label: "Café da Praça", solution: "Cardápio online", href: "/solucoes/cardapio-online", role: "rival" },
 ];
 
 /** Borda esquerda (x) de cada lote: a estimativa até o kit carregar. */

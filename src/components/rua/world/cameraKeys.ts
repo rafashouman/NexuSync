@@ -11,8 +11,8 @@ export type CameraKey = {
   rival: number;
   /** A vitrine do visitante acesa. */
   you: number;
-  /** O feixe de busca sobre a loja do visitante (encontrado). */
-  beam: number;
+  /** O pino da busca sobre a loja do visitante (encontrado). */
+  pin: number;
   /** O diagnóstico: a linha que sobe pela fachada do visitante. */
   scan: number;
   /** A porta de enrolar do visitante subindo. */
@@ -27,15 +27,15 @@ export type CameraKey = {
  * Rua Acesa 2: uma quadra só, com as fachadas viradas para +Z e a frente das lojas em z = 0.
  * Centro (x) da loja do visitante e do concorrente; street-layout.ts confere estes números com os modelos.
  */
-export const STREET = { youX: 14.25, rivalX: 19.41, front: 0 } as const;
+export const STREET = { youX: 14.69, rivalX: 20.03, front: 0 } as const;
 
 export const DEFAULT_KEY: CameraKey = {
-  pos: [0, 12, 30], tgt: [0, 1.5, 0], shift: 0, shiftY: 0, city: 0.3, rival: 1, you: 0, beam: 0,
+  pos: [0, 12, 30], tgt: [0, 1.5, 0], shift: 0, shiftY: 0, city: 0.3, rival: 1, you: 0, pin: 0,
   scan: 0, grow: 0, veilS: 0, veilF: 0, tagR: 0, tagY: 0,
 };
 
 const key = (k: Partial<CameraKey>): CameraKey => ({ ...DEFAULT_KEY, ...k });
-const lit = { you: 1, beam: 1, scan: 1, grow: 1 };
+const lit = { you: 1, pin: 1, scan: 1, grow: 1 };
 /** x da loja do visitante: começa em STREET.youX e muda com moverRua (fachadas de outro tamanho, ponto_lote_voce). */
 let Y: number = STREET.youX;
 
@@ -43,7 +43,7 @@ export const METHOD = 3;
 
 const montarChaves = (): CameraKey[] => [
   // 0 hero: a rua ao anoitecer; no vão entre o texto e o simulador, o concorrente aceso e a sua loja fechada
-  key({ pos: [4.8, 4.4, 26], tgt: [16.2, 4.2, -1], shift: 0.02, shiftY: 0, city: 0.45, rival: 1, veilS: 0.92, tagR: 1, tagY: 1 }),
+  key({ pos: [5.6, 4.2, 25], tgt: [17, 4.4, -1], shift: 0.02, shiftY: 0, city: 0.45, rival: 1, veilS: 0.92, tagR: 1, tagY: 1 }),
   // 1 dor: na calçada em frente, a sua porta baixada ao lado do concorrente aceso
   key({ pos: [Y - 7, 2.3, 13], tgt: [Y + 2.5, 2, 0], shift: 0.22, city: 0.12, rival: 0.6, veilS: 0.96 }),
   // 2 soluções: as fachadas lado a lado; a solução escolhida acende as lojas daquele tipo
@@ -96,7 +96,7 @@ export function methodKey(p: number): CameraKey {
     scan: ramp(p, 0.02, 0.24),
     grow: smooth(ramp(p, 0.26, 0.48)),
     you: ramp(p, 0.52, 0.74),
-    beam: smooth(ramp(p, 0.77, 0.95)),
+    pin: smooth(ramp(p, 0.77, 0.95)),
     veilS: 0.96,
     tagY: ramp(p, 0.9, 1),
   });
@@ -106,7 +106,7 @@ export function mixKey(A: CameraKey, B: CameraKey, t: number): CameraKey {
   const out = { ...A };
   out.pos = A.pos.map((v, j) => lerp(v, B.pos[j], t)) as Vec3;
   out.tgt = A.tgt.map((v, j) => lerp(v, B.tgt[j], t)) as Vec3;
-  for (const k of ["shift", "shiftY", "city", "rival", "you", "beam", "scan", "grow", "veilS", "veilF", "tagR", "tagY"] as const) {
+  for (const k of ["shift", "shiftY", "city", "rival", "you", "pin", "scan", "grow", "veilS", "veilF", "tagR", "tagY"] as const) {
     out[k] = lerp(A[k], B[k], t);
   }
   // um arco suave entre capítulos (rua pequena: sobe pouco)

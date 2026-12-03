@@ -23,7 +23,9 @@ import {
   Raycaster,
   RepeatWrapping,
   Sprite,
+  SRGBColorSpace,
   SpriteMaterial,
+  Vector2,
   Vector3,
   type Material,
   type MeshStandardMaterial,
@@ -33,6 +35,7 @@ import {
 } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
+import { desenharIcone, type Icone } from "./icones";
 import { escolher, lerNome, PACOTE_DA_PAGINA, type Pacote, type Pagina, type Papel } from "./nomes";
 
 export const INDICE_URL = "/rua/models/rua-pacotes.json";
@@ -111,11 +114,12 @@ function shutterTexture() {
   return t;
 }
 
-/** Texto do letreiro em canvas (fonte da marca), em uma ou mais linhas. */
-export function signTexture(text: string | string[], family: string) {
+/** Texto do letreiro em canvas (fonte da marca), em uma ou mais linhas, com ícone opcional à esquerda. */
+export function signTexture(text: string | string[], family: string, icone?: Icone) {
   const lines = Array.isArray(text) ? text : [text];
-  const W = 512;
-  const H = lines.length > 1 ? 248 : 96;
+  const multi = lines.length > 1;
+  const W = 768;
+  const H = multi ? 372 : 144;
   const c = document.createElement("canvas");
   c.width = W;
   c.height = H;
@@ -123,19 +127,92 @@ export function signTexture(text: string | string[], family: string) {
   g.fillStyle = "#0b1222";
   g.fillRect(0, 0, W, H);
   g.strokeStyle = "rgba(255,255,255,.55)";
-  g.lineWidth = 4;
-  g.strokeRect(6, 6, W - 12, H - 12);
+  g.lineWidth = 6;
+  g.strokeRect(9, 9, W - 18, H - 18);
   g.fillStyle = "#ffffff";
-  let size = lines.length > 1 ? 84 : 46;
-  const fits = () => lines.every((l) => g.measureText(l).width <= 460);
+  const lado = icone ? (multi ? 150 : 84) : 0;
+  const vao = icone ? (multi ? 36 : 24) : 0;
+  let size = multi ? 120 : 70;
+  const largura = () => Math.max(...lines.map((l) => g.measureText(l).width));
   g.font = `800 ${size}px ${family}`;
-  while (!fits() && size > 20) { size -= 2; g.font = `800 ${size}px ${family}`; }
+  while (largura() > W - 78 - lado - vao && size > 26) { size -= 2; g.font = `800 ${size}px ${family}`; }
+  const x0 = (W - (largura() + lado + vao)) / 2;
+  if (icone) desenharIcone(g, icone, x0, (H - lado) / 2, lado);
   g.textAlign = "center";
   g.textBaseline = "middle";
-  lines.forEach((l, i) => g.fillText(l, W / 2, H / 2 + 3 + (i - (lines.length - 1) / 2) * size * 1.12));
+  const cx = x0 + lado + vao + largura() / 2;
+  lines.forEach((l, i) => g.fillText(l, cx, H / 2 + 4 + (i - (lines.length - 1) / 2) * size * 1.12));
   const t = new CanvasTexture(c);
   t.anisotropy = 4;
   return { texture: t };
+}
+
+/** Pino de mapa em 2D, com furo de verdade (vê-se a rua através dele). */
+function pinoTexture() {
+  const c = document.createElement("canvas");
+  c.width = 192;
+  c.height = 256;
+  const g = c.getContext("2d")!;
+  const r = 84;
+  const cx = 96;
+  const cy = 92;
+  g.beginPath();
+  // cabeça redonda que afunila em curva até a ponta, embaixo
+  g.moveTo(cx, 250);
+  g.bezierCurveTo(cx - 12, 206, cx - r, 168, cx - r, cy);
+  g.arc(cx, cy, r, Math.PI, 0, false);
+  g.bezierCurveTo(cx + r, 168, cx + 12, 206, cx, 250);
+  g.closePath();
+  g.moveTo(cx + 33, cy);
+  g.arc(cx, cy, 33, 0, Math.PI * 2, true);
+  const gr = g.createLinearGradient(0, 8, 0, 250);
+  gr.addColorStop(0, "#7fb0ff");
+  gr.addColorStop(0.55, "#4f8dff");
+  gr.addColorStop(1, "#2f6bea");
+  g.fillStyle = gr;
+  g.fill("evenodd");
+  g.lineWidth = 5;
+  g.lineJoin = "round";
+  g.strokeStyle = "rgba(255,255,255,.85)";
+  g.stroke();
+  const t = new CanvasTexture(c);
+  t.colorSpace = SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+
+/** Pino da busca: 2D, sempre virado para a câmera, com a ponta na origem do grupo. `textures` recebe o que liberar. */
+export function criarPino(glow: Texture, textures: Texture[]) {
+  const tex = pinoTexture();
+  textures.push(tex);
+  const g = new Group();
+  const halo = new Sprite(new SpriteMaterial({ map: glow, color: raw(0x5b97ff), transparent: true, opacity: 0.32, blending: AdditiveBlending, depthWrite: false }));
+  halo.scale.set(3.4, 3.4, 1);
+  halo.position.y = 1.75;
+  const pino = new Sprite(new SpriteMaterial({ map: tex, transparent: true, alphaTest: 0.02, depthWrite: false, fog: false }));
+  pino.center.set(0.5, 0.02);
+  pino.scale.set(2.1, 2.8, 1);
+  pino.renderOrder = 5;
+  g.add(halo, pino);
+  return g;
+}
+
+/** Interior aceso visto pelos vãos de uma fachada sem vidro: mais claro embaixo, prateleiras sugeridas. */
+function vitrineTexture() {
+  const c = document.createElement("canvas");
+  c.width = 128;
+  c.height = 64;
+  const g = c.getContext("2d")!;
+  const gr = g.createLinearGradient(0, 0, 0, 64);
+  gr.addColorStop(0, "#b9b9b9");
+  gr.addColorStop(0.5, "#ffffff");
+  gr.addColorStop(1, "#d8d8d8");
+  g.fillStyle = gr;
+  g.fillRect(0, 0, 128, 64);
+  g.fillStyle = "rgba(0,0,0,.28)";
+  for (const y of [22, 40]) g.fillRect(0, y, 128, 2);
+  for (let i = 0; i < 16; i++) g.fillRect(4 + i * 8, (i % 2 ? 40 : 22) - 4 - (i % 3) * 2, 5, 4 + (i % 3) * 2);
+  return new CanvasTexture(c);
 }
 
 // ---------- partes e pontos ----------
@@ -164,6 +241,45 @@ const mapMaterials = (mesh: Mesh, fn: (m: Material) => Material) => {
   mesh.material = Array.isArray(mesh.material) ? mesh.material.map(fn) : fn(mesh.material);
 };
 
+/** Pixels da textura de luz (uma leitura por textura). */
+const pixels = new WeakMap<Texture, ImageData | null>();
+function pixelsDe(t: Texture) {
+  if (!pixels.has(t)) {
+    const img = t.image as (CanvasImageSource & { width: number; height: number }) | null;
+    let data: ImageData | null = null;
+    if (img?.width) {
+      const c = document.createElement("canvas");
+      c.width = img.width;
+      c.height = img.height;
+      const g = c.getContext("2d", { willReadFrequently: true });
+      g?.drawImage(img, 0, 0);
+      data = g?.getImageData(0, 0, c.width, c.height) ?? null;
+    }
+    pixels.set(t, data);
+  }
+  return pixels.get(t) ?? null;
+}
+
+/** A malha cai numa parte apagada da textura de luz (vidro novo, sem UV)? */
+function semLuz(mesh: Mesh, t: Texture) {
+  const uv = mesh.geometry.getAttribute("uv");
+  const img = pixelsDe(t);
+  if (!uv) return true;
+  if (!img) return false;
+  const p = new Vector2();
+  const passo = Math.max(1, Math.floor(uv.count / 24));
+  for (let i = 0; i < uv.count; i += passo) {
+    t.transformUv(p.set(uv.getX(i), uv.getY(i)));
+    const x = Math.min(img.width - 1, Math.floor((p.x - Math.floor(p.x)) * img.width));
+    const y = Math.min(img.height - 1, Math.floor((p.y - Math.floor(p.y)) * img.height));
+    if (img.data[(y * img.width + x) * 4] > 40) return false;
+  }
+  return true;
+}
+
+/** O amarelo das janelas acesas da textura de luz. */
+const JANELA = new Color("#e9b460");
+
 /** Troca o material das malhas de uma parte por cópias que acendem (a própria textura vira luz). */
 export function acender(part: Object3D, cor: Color, usarLuz = false): MeshLambertMaterial[] {
   const out: MeshLambertMaterial[] = [];
@@ -173,6 +289,10 @@ export function acender(part: Object3D, cor: Color, usarLuz = false): MeshLamber
       // com textura de luz no modelo, ela desenha o que acende; sem ela, a própria cor
       m.emissiveMap = usarLuz && m.emissiveMap ? m.emissiveMap : m.map ?? null;
       m.emissive = cor.clone();
+      if (usarLuz && m.emissiveMap && semLuz(mesh, m.emissiveMap)) {
+        m.emissiveMap = null;
+        m.emissive.multiply(JANELA);
+      }
       m.emissiveIntensity = 0;
       out.push(m);
       return m;
@@ -395,6 +515,8 @@ export type ShopSpec = {
   tom?: number;
   /** Letreiro desenhado em código: na parte __letreiro, ou numa placa na faixa da loja. */
   sign?: string;
+  /** Ícone do ramo, à esquerda do nome na placa. */
+  icone?: Icone;
   /** Altura da placa (o padrão é a faixa acima do vidro). */
   signY?: number;
   /** Letras 3D na faixa da loja (candidatos) e a escala delas. */
@@ -445,6 +567,9 @@ export type Shop = {
 };
 
 let glowTex: Texture | null = null;
+let vitTex: Texture | null = null;
+const DARK = new Color("#0A1120");
+const VITRINE = new Color("#FFC98C");
 
 const materiaisDe = (mesh: Mesh) => (Array.isArray(mesh.material) ? mesh.material : [mesh.material]) as MeshLambertMaterial[];
 const ANDAR = /stack|andar/i;
@@ -474,7 +599,7 @@ export function placeShop(scene: Scene, kit: Kit, spec: ShopSpec, at: Lugar, fam
   const base = terreo.length ? caixa(terreo) : parede;
   const w = bw;
   const h = Math.min(base.max.y, 3.4);
-  const top = Math.max(parede.max.y, base.max.y);
+  const top = boxOf(group).max.y;
   const d = parede.max.z - parede.min.z;
   const cx = (parede.min.x + parede.max.x) / 2;
   const cz = (parede.min.z + parede.max.z) / 2;
@@ -500,9 +625,24 @@ export function placeShop(scene: Scene, kit: Kit, spec: ShopSpec, at: Lugar, fam
   }
   const vidro = vidros.length ? caixa(vidros) : null;
   const ray = new Raycaster(new Vector3(cx, 1.1, at.front + 4), new Vector3(0, 0, -1));
+  const portas = partes(group, "porta");
+  const portaBox = portas.length ? caixa(portas) : null;
   const face = vidro ? vidro.max.z : ray.intersectObject(group, true)[0]?.point.z ?? at.front;
   // até onde a frente do térreo avança (marquise, toldo)
   const frente = Math.max(base.max.z, at.front);
+
+  // fachada sem vidro: a luz de dentro aparece pelos vãos (ou atrás da porta de enrolar)
+  let vitMat: MeshBasicMaterial | null = null;
+  if (!vidro && !interior && altos.length && base.max.y < 5) {
+    vitTex ??= vitrineTexture();
+    if (!textures.includes(vitTex)) textures.push(vitTex);
+    vitMat = new MeshBasicMaterial({ map: vitTex, color: DARK.clone() });
+    const vw = portaBox ? portaBox.max.x - portaBox.min.x + 0.1 : w * 0.86;
+    const vh = portaBox ? portaBox.max.y : h - 0.35;
+    const vit = new Mesh(new PlaneGeometry(vw, vh), vitMat);
+    vit.position.set(portaBox ? (portaBox.min.x + portaBox.max.x) / 2 : cx, vh / 2 + 0.03, (portaBox ? portaBox.min.z : Math.min(face, at.front - 0.2)) - 0.3);
+    scene.add(vit);
+  }
 
   // poça de luz âmbar na calçada
   const pool = new Mesh(new PlaneGeometry(w * 1.15, 3.6), new MeshBasicMaterial({
@@ -516,14 +656,14 @@ export function placeShop(scene: Scene, kit: Kit, spec: ShopSpec, at: Lugar, fam
   let signMat: MeshBasicMaterial | null = null;
   const letParts = partes(group, "letreiro");
   if (spec.sign) {
-    const { texture } = signTexture(spec.sign, family);
+    const { texture } = signTexture(spec.sign, family, spec.icone);
     textures.push(texture);
     signMat = new MeshBasicMaterial({ map: texture, color: raw(0x3a4866) });
     controlled.add(signMat);
     if (letParts.length) letParts.forEach((p) => malhas(p).forEach((mesh) => { mesh.material = signMat!; }));
     else {
       const bwide = Math.min(w * 0.82, 4);
-      const bh = bwide * (96 / 512);
+      const bh = bwide * (144 / 768);
       const lado = new MeshLambertMaterial({ color: raw(0x10182c) });
       const board = new Mesh(new BoxGeometry(bwide, bh, 0.12), [lado, lado, lado, lado, signMat, lado]);
       board.position.set(cx, spec.signY ?? h - bh / 2 - 0.02, frente + 0.08);
@@ -567,10 +707,13 @@ export function placeShop(scene: Scene, kit: Kit, spec: ShopSpec, at: Lugar, fam
   // porta de enrolar do visitante: a parte __porta do modelo ou uma porta desenhada sobre o vidro
   let shutter: Shop["shutter"];
   if (spec.role === "you") {
-    const portas = partes(group, "porta").map((p) => ({ p, base: p.scale.y }));
     if (portas.length) {
-      shutter = (open) => portas.forEach(({ p, base: b }) => {
-        p.scale.y = b * Math.max(0.02, 1 - open);
+      // encolhe para cima, onde quer que esteja a origem da porta
+      const lista = portas.map((p) => ({ p, esc: p.scale.y, y: p.position.y, alto: boxOf(p).max.y - p.getWorldPosition(new Vector3()).y }));
+      shutter = (open) => lista.forEach(({ p, esc, y, alto }) => {
+        const k = Math.max(0.02, 1 - open);
+        p.scale.y = esc * k;
+        p.position.y = y + alto * (1 - k);
         p.visible = open < 0.995;
       });
     } else {
@@ -613,15 +756,20 @@ export function placeShop(scene: Scene, kit: Kit, spec: ShopSpec, at: Lugar, fam
   hit.position.set(cx, 0, cz);
   scene.add(hit);
 
+  // pino: o ponto_pino do modelo, sempre à frente da placa e acima dela (e do objeto da marquise)
+  const marcado = pontoEm(group, "pino");
+  const pino = new Vector3(marcado?.x ?? cx, Math.max(marcado?.y ?? 0, h + 0.08, topo ? boxOf(topo).max.y + 0.1 : 0), Math.max(marcado?.z ?? 0, frente + 0.3));
+
   const tmp = new Color();
   const shop: Shop = {
     spec, group, interior, hit, cx, cz, w, h, top, d, face, andares, topo, shutter, level: -1, hover: 0,
-    pino: pontoEm(group, "pino") ?? new Vector3(cx, h + (topo ? 1.35 : 0.75), at.front + 0.75),
+    pino,
     paint: (level) => {
       for (const { m, base: b } of glass) {
         m.color.copy(b).multiplyScalar(0.22 + level * 0.6);
         m.emissiveIntensity = level * 0.95;
       }
+      if (vitMat) vitMat.color.copy(DARK).lerp(VITRINE, level * 0.85);
       (pool.material as MeshBasicMaterial).color.copy(AMBER).multiplyScalar(level * 0.55);
       for (const m of materials) m.emissiveIntensity = 0.03 + level * 0.9;
       for (const m of lights) m.emissiveIntensity = level * 0.8;

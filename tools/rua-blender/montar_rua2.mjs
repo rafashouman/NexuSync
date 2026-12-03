@@ -13,7 +13,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { conferir, descrever, lerGltf, nomeDoArquivo, PACOTES, preparar } from "./pacotes-lib.mjs";
-import { destino } from "./rua-uso.mjs";
+import { ANDAR_ESCOLHIDO, destino } from "./rua-uso.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "..", "..");
@@ -40,12 +40,15 @@ if (!arquivos.length) {
 const nomes = new Set(arquivos.map((a) => nomeDoArquivo(a.file)));
 const grupos = Object.fromEntries(PACOTES.map((p) => [p, []]));
 const fora = [];
+const repetidas = new Set();
 let avisos = 0;
 const tmp = mkdtempSync(path.join(tmpdir(), "rua-"));
 try {
   for (const { pasta, file } of arquivos) {
-    const r = preparar(file, nomes);
+    const r = preparar(file, nomes, ANDAR_ESCOLHIDO);
     const para = destino(pasta, r.peca);
+    // o mesmo arquivo copiado em mais de uma pasta entra uma vez só
+    if (para && grupos[para].some((g) => g.peca === r.peca)) { repetidas.add(r.peca); continue; }
     const aviso = conferir(r.json, path.basename(file), pasta).avisos;
     avisos += aviso.length;
     if (!para) fora.push(r.peca);
@@ -94,5 +97,6 @@ try {
 } finally {
   rmSync(tmp, { recursive: true, force: true });
 }
+if (repetidas.size) console.log(`\nCopiadas em mais de uma pasta (entram uma vez): ${[...repetidas].join(", ")}`);
 if (fora.length) console.log(`\nFora do site por enquanto (rua-uso.mjs): ${fora.join(", ")}`);
 console.log(avisos ? `${avisos} avisos (⚠). Nenhum impede a rua de funcionar.` : "Sem avisos.");

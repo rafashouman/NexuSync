@@ -188,11 +188,14 @@ export function nomeDoArquivo(arquivo) {
  * Reescreve só o JSON do .glb (a geometria e as texturas ficam iguais):
  * - o arquivo inteiro vira uma peça com o nome do arquivo (andares, portas e vidros juntos);
  * - raízes que são outra peça da biblioteca (sobras da exportação) saem;
+ * - cópias no mesmo lugar (duas cores do mesmo andar) ficam só com a escolhida em rua-uso.mjs, ou a última;
+ * - "fach_x_01_porta" vira "fach_x_01__porta" (os papéis da fachada com um _ só também valem);
+ * - pontos de um arquivo de peça (ponto_pino) acompanham a peça;
  * - veículos exportados 10× maiores voltam ao tamanho certo;
  * - texturas sem imagem (normal perdida na exportação) saem do material.
- * Pontos e a "cena" continuam na raiz. Devolve o buffer pronto e o que foi feito.
+ * Pontos soltos de câmera e de lote e a "cena" continuam na raiz. Devolve o buffer pronto e o que foi feito.
  */
-export function preparar(file, outrasPecas = new Set()) {
+export function preparar(file, outrasPecas = new Set(), manter = {}) {
   const buf = readFileSync(file);
   const len = buf.readUInt32LE(12);
   const json = JSON.parse(buf.toString("utf8", 20, 20 + len));
@@ -212,16 +215,32 @@ export function preparar(file, outrasPecas = new Set()) {
   const dentro = [];
   for (const i of cena.nodes) {
     const n = json.nodes[i].name ?? "";
-    if (n === "cena" || lerNome(n).ponto !== null) { ficam.push(i); continue; }
+    const ponto = lerNome(n).ponto;
+    if (n === "cena" || /^(camera|alvo|lote|cliente)/.test(ponto ?? "")) { ficam.push(i); continue; }
+    if (ponto !== null) { dentro.push(i); continue; }
     const limpo = nomeDoArquivo(n);
     if (cena.nodes.length > 1 && limpo !== peca && outrasPecas.has(limpo)) { feito.push(`sobra "${n}" removida`); continue; }
     dentro.push(i);
   }
+  // cópias no mesmo lugar
+  const chave = (i) => { const n = json.nodes[i]; return n.mesh === undefined ? null : JSON.stringify([medir(json, i).box, json.meshes[n.mesh].primitives.map((p) => json.accessors[p.attributes.POSITION].count)]); };
+  const porLugar = new Map();
+  for (const i of dentro) { const k = chave(i); if (k) porLugar.set(k, [...(porLugar.get(k) ?? []), i]); }
+  for (const iguais of porLugar.values()) {
+    if (iguais.length < 2) continue;
+    const fica = iguais.find((i) => json.nodes[i].name === manter[peca]) ?? iguais.at(-1);
+    for (const i of iguais) if (i !== fica) { dentro.splice(dentro.indexOf(i), 1); feito.push(`"${json.nodes[i].name}" no mesmo lugar de "${json.nodes[fica].name}", removida`); }
+  }
+  for (const n of json.nodes) {
+    const m = new RegExp(`^${peca}_(${PAPEIS.join("|")})$`).exec(n.name ?? "");
+    if (m) n.name = `${peca}__${m[1]}`;
+  }
+
   if (dentro.length) {
     for (const i of dentro) if (json.nodes[i].name === peca) json.nodes[i].name = `${peca}_corpo`;
     // peça sobrando deslocada: o conjunto fica como está (as partes já estão no lugar umas das outras)
     const wrap = { name: peca, children: dentro };
-    const caixa = dentro.map((i) => medir(json, i).box);
+    const caixa = dentro.map((i) => medir(json, i).box).filter((b) => b.min[0] !== Infinity);
     const maior = Math.max(...[0, 2].map((k) => Math.max(...caixa.map((b) => b.max[k])) - Math.min(...caixa.map((b) => b.min[k]))));
     if (peca.startsWith("veic_") && maior > 12) {
       const s = maior > 120 ? 0.01 : 0.1;

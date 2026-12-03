@@ -21,6 +21,7 @@ import {
   type Scene,
   type Texture,
 } from "three";
+import { desenharIcone } from "./icones";
 import { boxOf, COLD, lampGlow, malhas, raw, signTexture, type Kit, type Posto } from "./street-kit";
 import { RUA } from "./street-layout";
 
@@ -260,7 +261,8 @@ export function montarHome(scene: Scene, kit: Kit, opts: { glow: Texture; family
   const mesas = [xDe("lancheria") - 1.5, xDe("cafe") - 1.5, xDe("cafe") + 1.2];
   put("int_lancheria_mesa_01", ...mesas.map((x) => ({ x, z: 1.6 })));
   put("int_lancheria_cadeira_01", ...mesas.flatMap((x) => [{ x: x - 0.95, z: 1.6, rot: PI / 2 }, { x: x + 0.95, z: 1.6, rot: -PI / 2 }]));
-  put("fach_aircon_01", { x: xDe("moda") + 1.2, z: -2, y: 12.3 }, { x: xDe("voce") - 1, z: -2.4, y: 12.3 });
+  const telhado = (id: string) => topoDe(id)?.y ?? 6.4;
+  put("fach_aircon_01", { x: xDe("moda") + 1.2, z: -3.8, y: telhado("moda") }, { x: xDe("salao") - 1, z: -3.6, y: telhado("salao") });
 
   // semáforo e placa na travessia da direita
   put("rua_poste_iluminacao_01", { x: 26.6, z: 2.7, rot: 0 }, { x: -34, z: longe + 0.7, rot: PI }, { x: 34, z: longe + 0.7, rot: PI });
@@ -287,16 +289,17 @@ export function montarHome(scene: Scene, kit: Kit, opts: { glow: Texture; family
   const recado = new MeshBasicMaterial({ map: texture, color: new Color(0x333333) });
   recado.userData.recado = true;
   outdoors.push(recado);
-  const tel = (id: string, nome: string | MeshBasicMaterial, escala: number, rot = 0, dx = 0) => {
+  // sobre as lojas baixas, perto da beirada, para aparecerem inteiros por cima da rua
+  const tel = (id: string, nome: string | MeshBasicMaterial, escala: number, rot = 0) => {
     const t = topoDe(id);
-    if (t) outdoor(scene, kit, t.x + dx, t.y - 0.05, -2, escala, rot, nome, outdoors);
+    if (t) outdoor(scene, kit, t.x, t.y - 0.03, -1, escala, rot, nome, outdoors);
   };
-  tel("ferragem", recado, 1.7);
-  tel("lancheria", "cres_outdoor_06", 1.15, -0.12);
-  tel("moda", "cres_outdoor_03", 1.1, 0.06, 0.6);
-  tel("cafe", "cres_outdoor_05", 1.1, 0.1);
-  tel("emporio", "cres_outdoor_04", 1.35, -0.1);
-  outdoor(scene, kit, x1 + 11, 12.2, -2, 1.15, 0.2, "cres_outdoor_07", outdoors);
+  tel("salao", "cres_outdoor_04", 1.12, -0.05);
+  tel("lancheria", "cres_outdoor_06", 1.12, 0.04);
+  tel("moda", "cres_outdoor_03", 1.12, -0.04);
+  tel("voce", recado, 1.12);
+  tel("cafe", "cres_outdoor_05", 1.12, 0.05);
+  tel("emporio", "cres_outdoor_07", 1.4, -0.08);
   return { lamps, outdoors, janelas, andar };
 }
 
@@ -315,10 +318,11 @@ function placaDaRua(scene: Scene, kit: Kit, family: string, textures: Texture[],
   ctx.lineWidth = 8;
   ctx.strokeRect(10, 10, 492, 128);
   ctx.fillStyle = "#ffffff";
-  ctx.font = `800 74px ${family}`;
+  ctx.font = `800 66px ${family}`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("RUA ACESA", 256, 78);
+  ctx.fillText("RUA ACESA", 300, 78);
+  desenharIcone(ctx, "lampada", 24, 34, 80);
   const tex = new CanvasTexture(c);
   textures.push(tex);
   const face = new Mesh(new PlaneGeometry(1.28, 0.37), new MeshBasicMaterial({ map: tex, color: raw(0x9aa6c8) }));

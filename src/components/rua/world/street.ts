@@ -2,16 +2,11 @@
 // sobrados, com rua, carros, praça, torres e outdoors, montada com os pacotes do Blender (street-kit.ts, ambiente.ts).
 // A câmera segue a história por seção (cameraKeys.ts); passar o mouse numa loja acende a vitrine e mostra quem é.
 import {
-  AdditiveBlending,
   BoxGeometry,
   BufferGeometry,
   Color,
-  ConeGeometry,
-  CylinderGeometry,
-  DoubleSide,
   EdgesGeometry,
   FogExp2,
-  Group,
   Line,
   LineBasicMaterial,
   LineDashedMaterial,
@@ -27,7 +22,6 @@ import {
   Raycaster,
   Scene,
   ShaderMaterial,
-  SphereGeometry,
   Sprite,
   SpriteMaterial,
   Texture,
@@ -40,7 +34,7 @@ import { FOCUS_EVENT, LIGHT_EVENT, PULSE_EVENT } from "../events";
 import { methodProgress } from "../journey";
 import { CAPITULOS, enfileirar } from "./nomes";
 import { montarChao, montarHome, type Ambiente } from "./ambiente";
-import { AMBER, iluminar, loadKit, montarCena, placeShop, radialTexture, raw, SIGNAL, type CenaViva, type Kit, type Shop } from "./street-kit";
+import { AMBER, criarPino, iluminar, loadKit, montarCena, placeShop, radialTexture, raw, SIGNAL, type CenaViva, type Kit, type Shop } from "./street-kit";
 import { FRONT, GAP, LOTS, SOLUTION_OF, SPECS, WIDTH } from "./street-layout";
 
 export type WorldRefs = {
@@ -60,7 +54,7 @@ export type WorldRefs = {
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const smooth = (t: number) => t * t * (3 - 2 * t);
-const NUMERIC_KEYS = ["shift", "shiftY", "city", "rival", "you", "beam", "scan", "grow", "veilS", "veilF", "tagR", "tagY"] as const;
+const NUMERIC_KEYS = ["shift", "shiftY", "city", "rival", "you", "pin", "scan", "grow", "veilS", "veilF", "tagR", "tagY"] as const;
 /** Em que ponto do "city" cada loja do bairro acende (as primeiras já no começo; todas no crescimento). */
 const LIGHTS_AT: Record<string, number> = { lancheria: 0.12, emporio: 0.3, salao: 0.42, ferragem: 0.5, moda: 0.6 };
 const INTERACTIVE = "a,button,input,select,textarea,form,label,dialog,summary,h1,h2,h3,p,li,[data-rua-search]";
@@ -112,51 +106,16 @@ export function createWorld(refs: WorldRefs): (() => void) | null {
   iluminar(scene);
   montarChao(scene, textures);
 
-  // ---------- busca: feixes e pinos (azul-sinal = ser encontrado), diagnóstico ----------
-  const beamMat = () =>
-    new ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      blending: AdditiveBlending,
-      side: DoubleSide,
-      uniforms: { uColor: { value: raw(0x5b97ff) }, uI: { value: 0 }, uT: { value: 0 } },
-      vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
-      fragmentShader:
-        "uniform vec3 uColor; uniform float uI; uniform float uT; varying vec2 vUv; void main(){ float a = pow(1.0 - vUv.y, 3.0) * uI; a *= 0.72 + 0.28 * sin(uT * 3.0 - vUv.y * 22.0); gl_FragColor = vec4(uColor, a * 0.42); }",
-    });
-  const beamGeo = new CylinderGeometry(0.16, 0.5, 14, 24, 1, true);
-  beamGeo.translate(0, 7, 0);
-  const pinMat = new MeshLambertMaterial({ color: raw(0x5b97ff), emissive: raw(0x5b97ff), emissiveIntensity: 0.9 });
-  const pinHalo = new SpriteMaterial({ map: glow, color: raw(0x5b97ff), transparent: true, opacity: 0.7, blending: AdditiveBlending, depthWrite: false });
-  const makePin = () => {
-    const g = new Group();
-    const head = new Mesh(new SphereGeometry(0.7, 24, 16), pinMat);
-    head.position.y = 1.5;
-    const tip = new Mesh(new ConeGeometry(0.6, 1.4, 24), pinMat);
-    tip.rotation.x = Math.PI;
-    tip.position.y = 0.55;
-    const halo = new Sprite(pinHalo);
-    halo.scale.set(2.6, 2.6, 1);
-    halo.position.y = 1.4;
-    g.add(head, tip, halo);
-    return g;
-  };
+  // ---------- busca: pinos (azul-sinal = ser encontrado), diagnóstico ----------
   const PIN = 0.5;
-  const rBeam = new Mesh(beamGeo, beamMat());
-  const rPin = makePin();
+  const rPin = criarPino(glow, textures);
   rPin.scale.setScalar(PIN);
-  const yBeam = new Mesh(beamGeo, beamMat());
-  const yPin = makePin();
+  const yPin = criarPino(glow, textures);
   yPin.scale.setScalar(0.001);
-  scene.add(rBeam, rPin, yBeam, yPin);
-  // altura do feixe e x/z do pino: sobre o telhado, ou no ponto_pino da fachada
+  scene.add(rPin, yPin);
+  // altura e x/z do pino: sobre o telhado, ou no ponto_pino da fachada
   const roofY = { you: YOU.h + 0.5, rival: RIVAL.h + 1.2 };
   const pinXZ = { you: [YOU.x, YOU.z], rival: [RIVAL.x, RIVAL.z] };
-  const placeEffects = () => {
-    rBeam.position.set(pinXZ.rival[0], roofY.rival, pinXZ.rival[1]);
-    yBeam.position.set(pinXZ.you[0], roofY.you, pinXZ.you[1]);
-  };
-  placeEffects();
 
   // diagnóstico: contorno que sobe pela loja do visitante, anel no chão e um arco até o concorrente
   const clip = new Plane(new Vector3(0, -1, 0), 0);
@@ -215,15 +174,14 @@ export function createWorld(refs: WorldRefs): (() => void) | null {
     rival = shops.find((s) => s.spec.role === "rival") ?? null;
     if (you) {
       Object.assign(YOU, { x: you.cx, z: you.cz, h: you.h, w: you.w, d: you.d });
-      roofY.you = you.pino.y - 0.3;
+      roofY.you = you.pino.y;
       pinXZ.you = [you.pino.x, you.pino.z];
     }
     if (rival) {
       Object.assign(RIVAL, { x: rival.cx, z: rival.cz, h: rival.h });
-      roofY.rival = rival.pino.y - 0.3;
+      roofY.rival = rival.pino.y;
       pinXZ.rival = [rival.pino.x, rival.pino.z];
     }
-    placeEffects();
     shapeDiag();
     hits = shops.map((s) => s.hit);
     // câmeras: seguem a loja do visitante; ponto_camera_<capítulo> e ponto_alvo_<capítulo> ajustam no Blender
@@ -248,6 +206,11 @@ export function createWorld(refs: WorldRefs): (() => void) | null {
     });
 
     // a rua em volta: a cena montada no Blender (pacote da home) ou a montada aqui com as peças dos pacotes
+    // altura da laje (a cornija passa dela): um raio de cima para baixo no meio do prédio
+    const telhadoDe = (s: Shop) => {
+      const r = new Raycaster(new Vector3(s.cx, s.top + 5, s.cz), new Vector3(0, -1, 0));
+      return r.intersectObject(s.group, true)[0]?.point.y ?? s.top;
+    };
     viva = montarCena(scene, k, glow);
     if (viva) {
       lampGlows.push(...viva.lamps);
@@ -260,7 +223,7 @@ export function createWorld(refs: WorldRefs): (() => void) | null {
         glow, family, textures, mobile, reduce,
         x0: Math.min(...bordas.map((b) => b[0])),
         x1: Math.max(...bordas.map((b) => b[1])),
-        topoDe: (id) => { const s = loja(id); return s ? { x: s.cx, y: s.top } : null; },
+        topoDe: (id) => { const s = loja(id); return s ? { x: s.cx, y: telhadoDe(s) } : null; },
         xDe: (id) => loja(id)?.cx ?? 0,
       });
       lampGlows.push(...ambiente.lamps);
@@ -446,7 +409,7 @@ export function createWorld(refs: WorldRefs): (() => void) | null {
     }
     // convite final: a fachada do visitante acende (porta sobe) quando ele chega ao botão
     light = lerp(light, st.i === LAST ? lightTarget : 0, 0.06);
-    if (light > 0.001) K = { ...K, grow: Math.max(K.grow, light), you: Math.max(K.you, light), beam: Math.max(K.beam, light), city: Math.max(K.city, 0.45 + light * 0.25) };
+    if (light > 0.001) K = { ...K, grow: Math.max(K.grow, light), you: Math.max(K.you, light), pin: Math.max(K.pin, light), city: Math.max(K.city, 0.45 + light * 0.25) };
     // soluções: o formato escolhido no recibo acende as lojas daquele tipo
     focus = lerp(focus, st.i === 2 && st.t < 0.5 && focusId ? 1 : 0, 0.08);
 
@@ -532,7 +495,7 @@ export function createWorld(refs: WorldRefs): (() => void) | null {
       for (const m of viva.cres) m.emissiveIntensity = growth * 0.9;
     }
 
-    // a loja do visitante: diagnóstico, feixe e pino
+    // a loja do visitante: diagnóstico e pino
     clip.constant = cur.scan * (YOU.h + 0.25) + 0.001;
     (edges.material as LineBasicMaterial).opacity = cur.scan > 0.002 ? 0.95 * (1 - cur.you * 0.7) : 0;
     edges.visible = cur.scan > 0.002;
@@ -543,20 +506,13 @@ export function createWorld(refs: WorldRefs): (() => void) | null {
     const arcOp = Math.sin(Math.PI * clamp(cur.scan)) * 0.9;
     (arc.material as LineDashedMaterial).opacity = arcOp;
     arc.visible = arcOp > 0.01;
-    const bt = cur.beam;
+    const bt = cur.pin;
     const back1 = 1.70158;
     const eb = bt <= 0 ? 0 : 1 + (back1 + 1) * Math.pow(bt - 1, 3) + back1 * Math.pow(bt - 1, 2);
     yPin.visible = eb > 0.01;
     yPin.scale.setScalar(Math.max(0.001, eb * PIN));
-    yPin.position.set(pinXZ.you[0], roofY.you + 0.3 + Math.sin(now * 2) * 0.15, pinXZ.you[1]);
-    yPin.rotation.y = now * 0.8;
-    yBeam.visible = bt > 0.01;
-    (yBeam.material as ShaderMaterial).uniforms.uI.value = bt;
-    (yBeam.material as ShaderMaterial).uniforms.uT.value = now;
-    (rBeam.material as ShaderMaterial).uniforms.uI.value = clamp(cur.rival * 0.85 + pulse * 0.6);
-    (rBeam.material as ShaderMaterial).uniforms.uT.value = now;
-    rPin.position.set(pinXZ.rival[0], roofY.rival + 0.3 + Math.sin(now * 2 + 1) * 0.15, pinXZ.rival[1]);
-    rPin.rotation.y = now * 0.8;
+    yPin.position.set(pinXZ.you[0], roofY.you + 0.1 + Math.sin(now * 2) * 0.1, pinXZ.you[1]);
+    rPin.position.set(pinXZ.rival[0], roofY.rival + 0.1 + Math.sin(now * 2 + 1) * 0.1, pinXZ.rival[1]);
     rPin.scale.setScalar(PIN * (1 + pulse * 0.35));
 
     // véus e etiquetas
@@ -564,7 +520,7 @@ export function createWorld(refs: WorldRefs): (() => void) | null {
     setOp(veilF, isN ? Math.max(cur.veilS, cur.veilF) * 0.82 : cur.veilF);
     // no celular o texto ocupa a tela toda: as etiquetas ficariam em cima dele
     placeTag(tagRival, pinXZ.rival[0], roofY.rival + 2.4, pinXZ.rival[1], isN ? 0 : cur.tagR);
-    const youOn = cur.beam > 0.5;
+    const youOn = cur.pin > 0.5;
     if (youOn !== youLabelOn) {
       youLabelOn = youOn;
       tagYouTxt.textContent = youOn ? "Aberto · seu negócio" : "Fechado · seu negócio";

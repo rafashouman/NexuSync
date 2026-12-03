@@ -2,20 +2,12 @@
 // tipo no centro. Ao abrir, o letreiro pisca e acende, depois a vitrine e a calçada; o pino de busca aparece.
 // A câmera chega perto conforme a página rola e acompanha o mouse. Mesmo kit da home (street-kit.ts).
 import {
-  AdditiveBlending,
   BufferGeometry,
-  ConeGeometry,
-  CylinderGeometry,
-  DoubleSide,
   FogExp2,
-  Group,
   Material,
   Mesh,
-  MeshLambertMaterial,
   PerspectiveCamera,
   Scene,
-  ShaderMaterial,
-  SphereGeometry,
   Sprite,
   SpriteMaterial,
   Texture,
@@ -23,13 +15,13 @@ import {
   WebGLRenderer,
 } from "three";
 import { montarChao, montarTrecho, type Ambiente } from "./ambiente";
-import { iluminar, loadKit, montarCena, placeShop, radialTexture, raw, type Kit, type Shop, type ShopSpec } from "./street-kit";
+import { criarPino, iluminar, loadKit, montarCena, placeShop, radialTexture, raw, type Kit, type Shop, type ShopSpec } from "./street-kit";
 import { SPECS } from "./street-layout";
 
 export type ShopfrontKind = "catalogo" | "cardapio" | "loja-virtual";
 
 const loja = (id: string): ShopSpec => ({ ...SPECS.find((s) => s.id === id)!, role: undefined });
-const PIZZARIA: ShopSpec = { id: "pizzaria", fachada: ["fach_pizzaria_", "fach_salao_"], letras: ["let_pizza_01"], letrasScale: 1, label: "" };
+const PIZZARIA: ShopSpec = { id: "pizzaria", fachada: ["fach_pizzaria_", "fach_salao_"], sign: "PIZZARIA DA BIA", icone: "pizza", label: "" };
 
 const LINEUP: Record<ShopfrontKind, { left: ShopSpec; focus: ShopSpec; right: ShopSpec }> = {
   catalogo: { left: loja("salao"), focus: loja("ferragem"), right: loja("cafe") },
@@ -74,27 +66,9 @@ export function createShopfront({ canvas, root, kind }: { canvas: HTMLCanvasElem
   let kit: Kit | null = null;
   let focus: Shop | null = null;
   let sides: Shop[] = [];
-  const pin = new Group();
-  const pinMat = new MeshLambertMaterial({ color: raw(0x5b97ff), emissive: raw(0x5b97ff), emissiveIntensity: 0.9 });
-  const head = new Mesh(new SphereGeometry(0.7, 24, 16), pinMat);
-  head.position.y = 1.5;
-  const tip = new Mesh(new ConeGeometry(0.6, 1.4, 24), pinMat);
-  tip.rotation.x = Math.PI;
-  tip.position.y = 0.55;
-  const halo = new Sprite(new SpriteMaterial({ map: glow, color: raw(0x5b97ff), transparent: true, opacity: 0.7, blending: AdditiveBlending, depthWrite: false }));
-  halo.scale.set(2.6, 2.6, 1);
-  halo.position.y = 1.4;
-  pin.add(head, tip, halo);
+  const pin = criarPino(glow, textures);
   pin.scale.setScalar(0.001);
-  const beamGeo = new CylinderGeometry(0.16, 0.5, 12, 24, 1, true);
-  beamGeo.translate(0, 6, 0);
-  const beam = new Mesh(beamGeo, new ShaderMaterial({
-    transparent: true, depthWrite: false, blending: AdditiveBlending, side: DoubleSide,
-    uniforms: { uI: { value: 0 }, uT: { value: 0 } },
-    vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
-    fragmentShader: "uniform float uI; uniform float uT; varying vec2 vUv; void main(){ float a = pow(1.0 - vUv.y, 3.0) * uI; a *= 0.72 + 0.28 * sin(uT * 3.0 - vUv.y * 22.0); gl_FragColor = vec4(0.36,0.59,1.0, a * 0.4); }",
-  }));
-  scene.add(pin, beam);
+  scene.add(pin);
   let lamps: Sprite[] = [];
   let ambiente: Ambiente | null = null;
   let pinY = 0;
@@ -135,7 +109,6 @@ export function createShopfront({ canvas, root, kind }: { canvas: HTMLCanvasElem
 
     pin.position.copy(focus.pino);
     pinY = focus.pino.y;
-    beam.position.set(focus.pino.x, focus.pino.y - 0.3, focus.pino.z);
     sides.forEach((s) => s.paint(0));
     focus.paint(0);
     canvas.style.opacity = "1";
@@ -175,7 +148,7 @@ export function createShopfront({ canvas, root, kind }: { canvas: HTMLCanvasElem
     const dt = Math.min(0.1, last ? t - last : 0.016);
     last = t;
 
-    // acende: letreiro pisca (0,5 s), vitrine (1,2 s), pino e feixe (2 s). Sem animação: já aceso.
+    // acende: letreiro pisca (0,5 s), vitrine (1,2 s), pino (2 s). Sem animação: já aceso.
     const age = born ? (performance.now() - born) / 1000 : 0;
     const on = reduce ? 1 : clamp((age - 0.5) / 1.4);
     const flicker = !reduce && age > 0.4 && age < 1.1 && Math.sin(age * 40) > 0.2 ? 0.35 : 0;
@@ -183,10 +156,7 @@ export function createShopfront({ canvas, root, kind }: { canvas: HTMLCanvasElem
     sides.forEach((s, i) => s.paint(smooth(clamp((age - 1.4 - i * 0.5) / 1.2)) * 0.55));
     const found = reduce ? 1 : smooth(clamp((age - 2) / 0.9));
     pin.scale.setScalar(Math.max(0.001, found * 0.5));
-    pin.rotation.y = t * 0.8;
-    pin.position.y = pinY + Math.sin(t * 2) * 0.15;
-    (beam.material as ShaderMaterial).uniforms.uI.value = found;
-    (beam.material as ShaderMaterial).uniforms.uT.value = t;
+    pin.position.y = pinY + 0.1 + Math.sin(t * 2) * 0.1;
     ambiente?.andar(t);
     if (focus?.topo && !reduce) focus.topo.rotation.y = t * 0.4;
     lamps.forEach((l) => { (l.material as SpriteMaterial).opacity = 0.45 + 0.1 * Math.sin(t * 1.3); });

@@ -19,7 +19,7 @@ Você exporta para `tools/rua-blender/assets/pacotes/{base,home,cardapio,catalog
 | `rua-catalogo.glb`, `rua-cardapio.glb`, `rua-loja.glb` | só quando houver peças só daquela página | a página |
 
 - **Um arquivo, uma peça.** O nome do arquivo é o nome da peça, e tudo o que estiver dentro (térreo, andares, portas, vidros) vai junto. O nome dos objetos internos só importa para as partes `__papel`.
-- O script corrige sozinho: acentos e maiúsculas no nome, `__` no nome do arquivo, veículo exportado 10× maior, textura sem imagem e sobra de outra peça no arquivo. Draco pode ficar ligado.
+- O script corrige sozinho: acentos e maiúsculas no nome, `__` no nome do arquivo, veículo exportado 10× maior, textura sem imagem, sobra de outra peça no arquivo, o mesmo arquivo copiado em várias pastas (entra uma vez; basta salvar em uma), `_porta` com um `_` só e duas cores do mesmo andar no mesmo lugar (fica a de `ANDAR_ESCOLHIDO`, em `rua-uso.mjs`). No site, um vidro `__luz` sem UV na janela acesa da textura acende liso, no mesmo amarelo. Draco pode ficar ligado.
 - **O que entra ou fica de fora** está em `tools/rua-blender/rua-uso.mjs`. Interiores (`int_`) ficam de fora até as lojas estarem montadas por dentro; mesinha, cadeira e caixas já aparecem na calçada.
 - **Mesmo nome na base e na página:** vale o da página.
 - Cada peça entra **uma vez**. Quem repete (postes, árvores, sobrados) é o código ou a `cena`, com cópias ligadas (Alt+D).
@@ -99,9 +99,9 @@ O código procura a fachada de cada loja pelo segmento. Use exatamente estes:
 | Papelaria | `fach_papelaria_01` | `int_papelaria_01` | loja virtual |
 | Café | `fach_cafe_01` | `int_cafe_01` | loja virtual |
 
-O número escolhe a variação: se houver `_01` e `_02`, o código usa a de menor número. Letreiros: `let_cafe_`, `let_pizza_01`, `let_barber_`. Sobre a marquise: `fach_lancheria_hamburger_01`.
+O número escolhe a variação: se houver `_01` e `_02`, o código usa a de menor número. Letreiros: `let_barber_` (as placas com nome e ícone são desenhadas pelo código). Sobre a marquise: `fach_lancheria_hamburger_01`.
 
-**Hoje sem fachada própria:** `fach_voce_` (usa o térreo do salão), `fach_pizzaria_` (idem, com o letreiro PIZZA, na página de cardápio), `fach_mercadinho_` e `fach_papelaria_` (não aparecem). Basta exportar com esses nomes para entrarem.
+**Hoje sem fachada própria:** `fach_voce_` (usa o mercadinho, com a porta de enrolar do modelo), `fach_pizzaria_` (usa o salão, na página de cardápio) e `fach_papelaria_` (não aparece). O café está sem `__luz` (vidro): o código põe uma luz de dentro atrás dos vãos. Basta exportar com esses nomes para entrarem.
 
 **Andares:** objetos com `Stack` ou `andar` no nome acendem com a cidade, não com a loja.
 
@@ -144,7 +144,7 @@ Objetos vazios (Add → Empty → Plain Axes) com nome `ponto_`. O código lê a
 
 | Nome | O que marca |
 | --- | --- |
-| `ponto_pino` | onde flutua o pino da busca. Sem ele, o pino fica sobre o telhado |
+| `ponto_pino` | onde fica a ponta do pino da busca (o código garante que ele fique acima e à frente da placa). Sem ele, o pino fica sobre a placa |
 
 **Soltos no pacote `home`:**
 
@@ -167,7 +167,7 @@ Se você mover o lote `voce`, as câmeras dos capítulos dor, método, gestão e
 
 | Empório | Salão | Lancheria | Ferragem | Moda | Seu negócio | Café (concorrente) |
 | --- | --- | --- | --- | --- | --- | --- |
-| −17,70 | −10,83 | −5,81 | 1,71 | 9,23 | 14,25 | 19,41 |
+| −18,31 | −11,29 | −5,97 | 1,70 | 9,37 | 14,69 | 20,01 |
 
 Sem `ponto_lote_`, as lojas ficam encostadas nessa ordem, medidas pela parede de cada fachada.
 
