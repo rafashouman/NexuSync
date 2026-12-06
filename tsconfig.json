@@ -41,6 +41,7 @@
   "exclude": [
     "node_modules",
     "cyber-oregon-site",
-    "ferragem-total-site"
+    "ferragem-total-site",
+    "lanchonete-site"
   ]
 }

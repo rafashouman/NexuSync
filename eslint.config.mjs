@@ -14,6 +14,7 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     "cyber-oregon-site/**",
     "ferragem-total-site/**",
+    "lanchonete-site/**",
   ]),
 ]);
 

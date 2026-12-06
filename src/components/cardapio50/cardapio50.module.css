@@ -1,0 +1,196 @@
+/* Cardápio 50: escolha na lista e sacola em pop-up. Cores e fontes vêm de lanchonete.module.css (.page). */
+
+.choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-bottom: 10px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.choice select {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--field);
+  border-radius: 10px;
+  background: var(--night-2);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+}
+
+.choice select:focus-visible {
+  border-color: var(--sign);
+  outline: none;
+  box-shadow: 0 0 0 4px rgb(255 201 40 / 16%);
+}
+
+.cartButton {
+  border: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* ——— Pop-up da sacola */
+.dialog {
+  width: min(560px, 100% - 24px);
+  max-height: min(92dvh, 900px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--line-2);
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 30px 80px -20px rgb(0 0 0 / 80%);
+}
+
+.dialog::backdrop {
+  background: rgb(3 7 15 / 72%);
+  backdrop-filter: blur(3px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dialog[open] { animation: pop 0.28s var(--ease); }
+}
+
+@keyframes pop {
+  from { opacity: 0; transform: translateY(24px) scale(0.98); }
+}
+
+.box { padding: 0 20px 22px; }
+
+.head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 0 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--card);
+}
+
+.title {
+  font-family: var(--sign-font);
+  font-weight: 400;
+  font-size: 1.625rem;
+  color: var(--sign);
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.close:hover { background: var(--card-2); }
+
+.emptyCart {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 24px 0 4px;
+  color: var(--muted);
+}
+
+.form {
+  display: grid;
+  gap: 18px;
+  padding-top: 6px;
+}
+
+.lines li + li { border-top: 1px solid var(--line); }
+
+.line {
+  display: grid;
+  gap: 8px;
+  padding: 14px 0;
+}
+
+.lineActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.remove {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: #ff9b8f;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.remove:hover { background: rgb(232 56 43 / 14%); }
+
+.form textarea {
+  min-height: 72px;
+  resize: vertical;
+}
+
+/* ——— Farofa Burguer: verde-escuro e dourado do logo no lugar da noite azul */
+.theme {
+  --night: #071a12;
+  --night-2: #0b2419;
+  --card: #0f2d20;
+  --card-2: #153a2a;
+  --muted: #b3c7bb;
+  --dim: #8aa596;
+  --sign: #f5c24a;
+  --sign-glow: rgb(245 194 74 / 55%);
+  --cream: #fff3d6;
+}
+
+.theme .header {
+  background:
+    radial-gradient(70% 90% at 80% 10%, rgb(245 194 74 / 16%), transparent 65%),
+    radial-gradient(50% 60% at 10% 90%, rgb(232 56 43 / 16%), transparent 70%),
+    linear-gradient(180deg, #0c2a1d, var(--night));
+}
+
+.theme .footer { background: #04110b; }
+
+.theme .art { background: linear-gradient(145deg, #1d4632, #12301f); }
+
+.theme .toolbar { background: rgb(7 26 18 / 86%); }
+
+.logo {
+  --px: 0;
+  --py: 0;
+  position: relative;
+  width: min(72vw, 400px);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  filter: drop-shadow(0 24px 40px rgb(0 0 0 / 60%));
+  transform: translate3d(calc(var(--px) * -18px), calc(var(--py) * -14px), 0);
+  transition: transform 0.5s var(--ease);
+}
+
+.logo img { object-fit: contain; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .logo { animation: bob 6s ease-in-out infinite; }
+}
+
+@keyframes bob {
+  50% { translate: 0 -10px; }
+}
+
+@media (min-width: 860px) {
+  .theme .heroGrid { grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); }
+}
