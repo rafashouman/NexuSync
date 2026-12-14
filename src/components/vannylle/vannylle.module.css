@@ -1,0 +1,278 @@
+/* Doces Vannylle, Menu de Natal: papel creme de linho, manchas de aquarela rosa, ilustrações de Natal em aquarela,
+   rosa coral do logo e dourado do fouet. Neve caindo e enfeites balançando dão vida sem tirar o foco dos doces. */
+
+.root {
+  --van-paper: #fbf7f2;
+  --van-paper-2: #f6ece6;
+  --van-coral: #d9888e;
+  --van-coral-dark: #b9646c;
+  --van-rose: #d57c9d;
+  --van-gold: #e3aa41;
+  --van-gold-dark: #a87a22;
+  --van-wine: #8e191f;
+  --van-brown: #8a624a;
+  --van-ink: #3a2a2b;
+  --van-muted: #7a6563;
+  font-family: var(--font-van-text), system-ui, sans-serif;
+  color: var(--van-ink);
+  background-color: var(--van-paper);
+  background-image: url("/images/cardapio-vannylle/papel.webp");
+  background-size: 450px auto;
+}
+
+.display {
+  font-family: var(--font-van-display), Georgia, serif;
+}
+
+.script {
+  font-family: var(--font-van-script), cursive;
+  font-weight: 400;
+  line-height: 0.9;
+}
+
+.label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+/* Mancha rosa do PDF: aquarela recortada em bolha. */
+.blob {
+  background: url("/images/cardapio-vannylle/mancha.webp") center / contain no-repeat;
+}
+
+.wash {
+  background-image: url("/images/cardapio-vannylle/aquarela.webp");
+  background-size: cover;
+  background-position: center;
+}
+
+/* Moldura em arco com borda rosa, como a foto do chocotone no cardápio. */
+.arch {
+  border-radius: 999px 999px 1.25rem 1.25rem;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 2px var(--van-coral), 0 18px 40px -18px rgb(142 25 31 / 0.35);
+  overflow: hidden;
+  background: var(--van-paper-2);
+}
+
+.frame {
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 2px rgb(217 136 142 / 0.7), 0 18px 36px -20px rgb(142 25 31 / 0.35);
+  background: var(--van-paper-2);
+}
+
+.paperCard {
+  background: rgb(255 255 255 / 0.72);
+  backdrop-filter: blur(2px);
+  border: 1px solid rgb(217 136 142 / 0.28);
+  box-shadow: 0 14px 30px -22px rgb(58 42 43 / 0.45);
+}
+
+/* Fio dourado com losango no meio, como os divisores do PDF. */
+.rule {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--van-gold);
+}
+.rule::before,
+.rule::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.6;
+}
+
+.btnCoral {
+  background: var(--van-coral);
+  color: #fff;
+  transition: background-color 0.2s, transform 0.2s;
+}
+.btnCoral:hover {
+  background: var(--van-coral-dark);
+}
+.btnCoral:active {
+  transform: scale(0.97);
+}
+
+.btnGhost {
+  border: 1.5px solid var(--van-coral);
+  color: var(--van-coral-dark);
+  background: rgb(255 255 255 / 0.6);
+  transition: background-color 0.2s, color 0.2s;
+}
+.btnGhost:hover {
+  background: var(--van-coral);
+  color: #fff;
+}
+
+.roundBtn {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--van-coral-dark);
+  box-shadow: 0 0 0 1.5px rgb(217 136 142 / 0.6), 0 8px 18px -10px rgb(58 42 43 / 0.5);
+  transition: background-color 0.2s, color 0.2s, transform 0.2s;
+}
+.roundBtn:hover {
+  background: var(--van-coral);
+  color: #fff;
+}
+.roundBtn:active {
+  transform: scale(0.94);
+}
+
+.chip {
+  border: 1.5px solid rgb(217 136 142 / 0.55);
+  background: rgb(255 255 255 / 0.7);
+  color: var(--van-ink);
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+.chip:hover {
+  border-color: var(--van-coral);
+}
+.chip[aria-pressed="true"],
+.chip[aria-current="true"] {
+  background: var(--van-coral);
+  border-color: var(--van-coral);
+  color: #fff;
+}
+
+.seg {
+  border: 1.5px solid rgb(217 136 142 / 0.55);
+  background: #fff;
+}
+.seg[aria-checked="true"] {
+  background: var(--van-coral);
+  border-color: var(--van-coral);
+  color: #fff;
+}
+
+.field {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1.5px solid rgb(217 136 142 / 0.45);
+  background: #fff;
+  padding: 0.7rem 0.9rem;
+  font-size: 0.95rem;
+  color: var(--van-ink);
+}
+.field:focus {
+  outline: 2px solid var(--van-coral);
+  outline-offset: 1px;
+  border-color: var(--van-coral);
+}
+.field[aria-invalid="true"] {
+  border-color: var(--van-wine);
+}
+
+.root :focus-visible {
+  outline: 2px solid var(--van-wine);
+  outline-offset: 3px;
+}
+
+/* Enfeite pendurado balançando. */
+.swing {
+  transform-origin: 50% 0;
+  animation: swing 5.5s ease-in-out infinite;
+}
+.swingSlow {
+  transform-origin: 50% 0;
+  animation: swing 7s ease-in-out infinite reverse;
+}
+@keyframes swing {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+.float {
+  animation: float 6s ease-in-out infinite;
+}
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+/* Neve: pontinhos brancos caindo devagar sobre o topo. */
+.snow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.flake {
+  position: absolute;
+  top: -12px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 0 6px rgb(217 136 142 / 0.45);
+  animation: fall linear infinite;
+}
+@keyframes fall {
+  from {
+    transform: translate3d(0, -12px, 0);
+  }
+  to {
+    transform: translate3d(var(--drift, 20px), 105vh, 0);
+  }
+}
+
+/* Faixa de guirlanda que corre de leve. */
+.garland {
+  background: url("/images/cardapio-vannylle/guirlanda.webp") center / auto 100% repeat-x;
+}
+
+.scrollRow {
+  scrollbar-width: none;
+}
+.scrollRow::-webkit-scrollbar {
+  display: none;
+}
+
+.bump {
+  animation: bump 0.45s ease;
+}
+@keyframes bump {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.dim {
+  opacity: 0.38;
+  filter: saturate(0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swing,
+  .swingSlow,
+  .float,
+  .bump {
+    animation: none;
+  }
+  .flake {
+    display: none;
+  }
+}
