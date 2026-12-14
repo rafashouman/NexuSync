@@ -33,7 +33,7 @@ import { useFocusTrap } from "@/components/ui/useFocusTrap";
 // ==========================================
 // CONFIGURAÇÕES GERAIS
 // ==========================================
-const WHATSAPP_NUMBER = "5511999999999";
+const WHATSAPP_NUMBER = "555193583936";
 const CURRENT_YEAR = new Date().getFullYear();
 
 // ==========================================

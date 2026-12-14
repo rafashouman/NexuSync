@@ -37,7 +37,7 @@ import { useFocusTrap } from "@/components/ui/useFocusTrap";
 // ==========================================
 // CONFIGURAÇÕES GERAIS
 // ==========================================
-const WHATSAPP_NUMBER = "5551993583936";
+const WHATSAPP_NUMBER = "555193583936";
 const CURRENT_YEAR = new Date().getFullYear();
 
 // ==========================================
@@ -441,7 +441,7 @@ export default function CarDealershipPage() {
               rel="noopener noreferrer"
               className="text-white hover:text-blue-400 font-bold flex items-center gap-1"
             >
-              <Phone className="w-3 h-3 text-blue-400" /> (51) 99358-3936
+              <Phone className="w-3 h-3 text-blue-400" /> (51) 9358-3936
             </a>
           </div>
         </div>
@@ -1412,7 +1412,7 @@ export default function CarDealershipPage() {
                   <MapPin className="w-4 h-4 text-blue-400" /> Av. Ipiranga, 4500 — Porto Alegre, RS
                 </span>
                 <span className="flex items-center gap-2">
-                  <Phone className="w-4 h-4 text-blue-400" /> (51) 99358-3936
+                  <Phone className="w-4 h-4 text-blue-400" /> (51) 9358-3936
                 </span>
               </div>
             </div>

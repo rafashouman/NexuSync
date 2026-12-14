@@ -41,7 +41,7 @@ import { useActiveSection } from "@/components/ui/useActiveSection";
 // ==========================================
 // CONFIGURAÇÕES GERAIS E CONSTANTES
 // ==========================================
-const WHATSAPP_NUMBER = "5551993583936";
+const WHATSAPP_NUMBER = "555193583936";
 const CURRENT_YEAR = 2026;
 const LOGO_DARK_SRC = "/images/templates/cyber-oregon/logo-cyber-oregon-dark.png";
 const LOGO_LIGHT_SRC = "/images/templates/cyber-oregon/logo-cyber-oregon.png";

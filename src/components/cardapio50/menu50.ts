@@ -11,7 +11,7 @@ export const STORE = {
   tagline: "Hambúrguer no pão de sal, cachorro-quente, açaí no copo e batata frita.",
   basePath: "/templates/cardapio-50",
   logo: "/images/farofa-burguer/logo.png",
-  /** DDI + DDD + número: é para cá que o pedido vai. Ainda é o número da demonstração. */
+  /** DDI + DDD + número: é para cá que o pedido vai (WhatsApp da Farofa Burguer). */
   whatsapp: "5522999549813",
   whatsappLabel: "(22) 99954-9813",
   /** Taxa de entrega em centavos. `null`: a taxa é combinada pelo WhatsApp. */

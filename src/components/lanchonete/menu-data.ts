@@ -9,8 +9,8 @@ export const STORE = {
   tagline: "Churrasquinho, pastel e sanduíche no jeito do Norte Fluminense, do interior ao litoral.",
   basePath: "/templates/cardapio-lancheria",
   /** DDI + DDD + número: é para cá que o pedido vai. */
-  whatsapp: "5522999549813",
-  whatsappLabel: "(22) 99954-9813",
+  whatsapp: "555193583936",
+  whatsappLabel: "(51) 9358-3936",
   deliveryFee: 500,
   /** Dias que o pedido fica no banco antes de ser apagado sozinho. */
   retentionDays: 30,

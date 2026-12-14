@@ -62,7 +62,7 @@ export const projects = [
   },
   {
     kind: "demo", segment: "Moda e varejo", brand: "Vortex Atelier", loja: "moda", solution: "Loja virtual",
-    text: "Coleção, página de produto e carrinho numa loja demonstrativa de moda.",
+    text: "Coleção, página de cada peça e sacola com pedido no WhatsApp numa loja demonstrativa de moda.",
     status: "Demonstração", href: "/templates/streetwear",
   },
 ] as const;

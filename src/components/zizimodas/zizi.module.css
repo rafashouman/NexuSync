@@ -1,0 +1,271 @@
+/* Zizi Modas e Presentes: boutique feminina. Rosa blush do logo, vinho para ação, Bodoni de revista;
+   as fotos das peças mandam: arcos de provador, destaques redondos como no Instagram e looks em carrossel. */
+
+.root {
+  --zz-blush: #fbf1ef;
+  --zz-blush-2: #f6e1de;
+  --zz-pink: #e8a3a8;
+  --zz-wine: #8c2a3c;
+  --zz-wine-dark: #6c1f2e;
+  --zz-ink: #2a1a1f;
+  --zz-muted: #6b5257;
+  --zz-gold: #b08a3a;
+  font-family: var(--font-zizi-text), system-ui, sans-serif;
+  background: var(--zz-blush);
+  color: var(--zz-ink);
+}
+
+.display {
+  font-family: var(--font-zizi-display), "Didot", Georgia, serif;
+  letter-spacing: -0.01em;
+}
+
+/* Rótulo pequeno em caixa alta e espaçado, como em etiqueta de roupa. */
+.label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+/* Etiqueta de preço: papel creme com furo e cordão. Precisa de `relative` ou `absolute` de quem usa. */
+.tag {
+  background: #fffaf8;
+  color: var(--zz-ink);
+  border: 1px solid rgb(42 26 31 / 0.18);
+  padding: 0.35rem 0.75rem 0.35rem 1.35rem;
+  clip-path: polygon(12px 0, 100% 0, 100% 100%, 12px 100%, 0 50%);
+}
+.tag::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: var(--zz-blush-2);
+  box-shadow: inset 0 0 0 1px rgb(42 26 31 / 0.35);
+}
+
+/* Moldura em arco das categorias, como o espelho do provador. */
+.arch {
+  border-radius: 999px 999px 0.75rem 0.75rem;
+  overflow: hidden;
+}
+
+/* Fundo da foto: as artes de teste são em pé, sobre papel. */
+.photoFrame {
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgb(42 26 31 / 0.08);
+}
+
+/* Ornamento do logo: anel fino de bolinhas. */
+.dots {
+  background-image: radial-gradient(circle, rgb(140 42 60 / 0.18) 1.2px, transparent 1.6px);
+  background-size: 18px 18px;
+}
+
+.lift {
+  transition:
+    transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 0.4s;
+}
+.lift:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 22px 40px -22px rgb(108 31 46 / 0.45);
+}
+
+.scrollRow {
+  scrollbar-width: none;
+}
+.scrollRow::-webkit-scrollbar {
+  display: none;
+}
+
+/* Fundo da abertura: blush com luz rosa e o anel de bolinhas do logo, bem leve. */
+.heroBg {
+  background:
+    radial-gradient(40rem 28rem at 85% 30%, rgb(232 163 168 / 0.45), transparent 70%),
+    radial-gradient(30rem 20rem at 0% 90%, rgb(246 225 222 / 0.9), transparent 70%),
+    var(--zz-blush);
+}
+
+/* Faixa fina nas cores da marca, no lugar da fita métrica. */
+.ribbon {
+  background: linear-gradient(90deg, var(--zz-pink), var(--zz-wine) 55%, var(--zz-gold));
+}
+
+/* Anel dos destaques, como nos stories. */
+.storyRing {
+  background: conic-gradient(from 210deg, var(--zz-gold), var(--zz-pink), var(--zz-wine), var(--zz-pink), var(--zz-gold));
+}
+
+.spin {
+  animation: zz-spin 18s linear infinite;
+}
+@keyframes zz-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.marquee {
+  display: flex;
+  width: max-content;
+  animation: zz-marquee 40s linear infinite;
+}
+.marqueeRow {
+  display: flex;
+  flex-shrink: 0;
+}
+@keyframes zz-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Botões em pílula, com a seta numa bolinha à direita. */
+.btnWine,
+.btnLight {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-radius: 999px;
+  padding: 0.375rem 0.375rem 0.375rem 1.5rem;
+  font-weight: 600;
+  transition: background 0.25s, color 0.25s;
+}
+.btnWine {
+  background: var(--zz-wine);
+  color: #fff;
+}
+.btnWine:hover {
+  background: var(--zz-wine-dark);
+}
+.btnLight {
+  background: var(--zz-blush);
+  color: var(--zz-ink);
+}
+.btnLight:hover {
+  background: #fff;
+}
+.btnDot {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.18);
+}
+.btnLight .btnDot {
+  background: var(--zz-wine);
+  color: #fff;
+}
+.btnGhost {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0.85rem 1.5rem;
+  font-weight: 600;
+  background: rgb(255 255 255 / 0.7);
+  box-shadow: inset 0 0 0 1px rgb(42 26 31 / 0.25);
+  transition: box-shadow 0.25s, color 0.25s;
+}
+.btnGhost:hover {
+  color: var(--zz-wine);
+  box-shadow: inset 0 0 0 1px var(--zz-wine);
+}
+
+.roundBtn {
+  display: grid;
+  place-items: center;
+  width: 2.9rem;
+  height: 2.9rem;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgb(42 26 31 / 0.15);
+  transition: background 0.2s, color 0.2s;
+}
+.roundBtn:hover {
+  background: var(--zz-wine);
+  color: #fff;
+}
+
+/* Filtros em pílula e selects no mesmo desenho. */
+.pill {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 0.55rem 1.1rem;
+  font-size: 0.875rem;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgb(42 26 31 / 0.15);
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+}
+.pill:hover {
+  box-shadow: inset 0 0 0 1px var(--zz-wine);
+  color: var(--zz-wine);
+}
+.pill[aria-pressed="true"] {
+  background: var(--zz-ink);
+  color: #fff;
+  box-shadow: none;
+}
+.select {
+  border-radius: 999px;
+  padding: 0.55rem 1rem;
+  font-size: 0.875rem;
+  background: #fff;
+  border: 1px solid rgb(42 26 31 / 0.15);
+}
+
+/* Card da peça: a foto se aproxima e a sacolinha aparece. */
+.cardImg {
+  transition:
+    transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.5s;
+}
+.card:hover .cardImg {
+  transform: scale(1.06);
+}
+.cardBag {
+  opacity: 0;
+  transform: translateY(6px) scale(0.9);
+  transition:
+    opacity 0.3s,
+    transform 0.3s;
+}
+.card:hover .cardBag {
+  opacity: 1;
+  transform: none;
+}
+
+/* Card do carrossel de looks. */
+.lookImg {
+  transition: transform 1s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.look:hover .lookImg {
+  transform: scale(1.05);
+}
+
+@media (hover: none) {
+  .cardBag {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lift,
+  .lift:hover,
+  .card:hover .cardImg,
+  .look:hover .lookImg {
+    transition: none;
+    transform: none;
+  }
+  .spin,
+  .marquee {
+    animation: none;
+  }
+}

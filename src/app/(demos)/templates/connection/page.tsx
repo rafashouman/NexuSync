@@ -60,7 +60,7 @@ const PRESET_QUESTIONS = [
   "Qual será o desfecho mais provável se eu mantiver minha decisão atual?",
 ];
 
-const WHATSAPP_NUMBER = "5551999999999";
+const WHATSAPP_NUMBER = "555193583936";
 
 export default function TarotLeadHotsite() {
   const [step, setStep] = useState<1 | 2 | 3>(1);

@@ -67,7 +67,7 @@ export const commerceSolutions = [
     items: ["Vitrine com sua marca", "Categorias e produtos", "Carrinho e checkout", "Pagamento e entrega conforme escopo"],
     href: SOLUTION_PATHS["loja-virtual"],
     demoHref: "/templates/streetwear", demoTitle: "Uma coleção pronta para explorar",
-    demoDescription: "Veja a apresentação dos produtos e o carrinho numa loja demonstrativa de moda.",
+    demoDescription: "Veja a coleção, a página de cada peça e a sacola que manda o pedido pronto no WhatsApp, numa loja demonstrativa de moda.",
     headline: "Sua loja não precisa fechar", headlineHi: "quando você fecha.",
     lead: "Uma loja online com a identidade do seu negócio. Carrinho, pagamento e entrega definidos para a sua operação.",
     storyTitle: "Da vitrine à entrega.",

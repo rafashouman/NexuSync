@@ -294,7 +294,7 @@ interface KobraTableBookingProps {
 
 export default function KobraTableBooking({
   embedded = false,
-  whatsappNumber = "5511999999999",
+  whatsappNumber = "555193583936",
   onClose,
   initialTab = "pos",
 }: KobraTableBookingProps) {

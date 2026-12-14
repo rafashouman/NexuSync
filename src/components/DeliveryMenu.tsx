@@ -36,7 +36,7 @@ import { useFocusTrap } from "@/components/ui/useFocusTrap";
 // ==========================================
 // CONFIGURAÇÕES & DADOS DO CARDÁPIO
 // ==========================================
-const WHATSAPP_NUMBER = "5511999999999";
+const WHATSAPP_NUMBER = "555193583936";
 const FREE_DELIVERY_THRESHOLD = 95.0;
 const DELIVERY_FEE = 9.9;
 const CURRENT_YEAR = new Date().getFullYear();

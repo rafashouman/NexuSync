@@ -44,7 +44,7 @@ import { useActiveSection } from "@/components/ui/useActiveSection";
 // ==========================================
 // UTILS & CONFIGURATIONS
 // ==========================================
-const WHATSAPP_NUMBER = "5511999999999";
+const WHATSAPP_NUMBER = "555193583936";
 const WHATSAPP_MESSAGE = encodeURIComponent(
   "Olá! Quero conhecer a PulseFit e agendar uma aula experimental."
 );
@@ -1272,7 +1272,7 @@ const Contact = () => {
                     <p className="text-[11px] font-mono uppercase text-zinc-500">
                       Fale com a recepção
                     </p>
-                    <p className="text-sm font-semibold text-zinc-200">(51) 99999-9999</p>
+                    <p className="text-sm font-semibold text-zinc-200">(51) 9358-3936</p>
                   </div>
                 </div>
               </div>

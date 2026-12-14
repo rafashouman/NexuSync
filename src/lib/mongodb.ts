@@ -2,7 +2,7 @@ import "server-only";
 
 import { MongoClient, type Db } from "mongodb";
 
-const LEAD_COLLECTIONS = ["leads", "pilot_leads", "tarot_leads", "daemon_runs", "quote_requests", "lanchonete_pedidos", "ferragem_pedidos", "luzinete_agendamentos", "salao_agendamentos"];
+const LEAD_COLLECTIONS = ["leads", "pilot_leads", "tarot_leads", "daemon_runs", "quote_requests", "lanchonete_pedidos", "ferragem_pedidos", "luzinete_agendamentos", "salao_agendamentos", "estilo_pedidos", "zizi_pedidos"];
 
 type MongoGlobal = typeof globalThis & {
   __nexusyncMongo?: Promise<Db>;
@@ -45,6 +45,14 @@ async function connect(): Promise<Db> {
     // Catálogo do dono: código (SKU) único, que é a chave do estoque; ordem da lista do painel.
     db.collection("ferragem_produtos").createIndex({ sku: 1 }, { unique: true }),
     db.collection("ferragem_produtos").createIndex({ active: 1, position: 1 }),
+    // Estilo Fazendense: pedido único por envio (toque repetido não duplica), lista do painel e ordem do catálogo.
+    db.collection("estilo_pedidos").createIndex({ requestId: 1 }, { unique: true }),
+    db.collection("estilo_pedidos").createIndex({ createdAt: -1 }),
+    db.collection("estilo_produtos").createIndex({ active: 1, position: 1 }),
+    // Zizi Modas: mesma ideia da Estilo Fazendense.
+    db.collection("zizi_pedidos").createIndex({ requestId: 1 }, { unique: true }),
+    db.collection("zizi_pedidos").createIndex({ createdAt: -1 }),
+    db.collection("zizi_pecas").createIndex({ active: 1, position: 1 }),
     // Um horário só pode ter uma reserva ativa.
     db.collection("luzinete_agendamentos").createIndex(
       { date: 1, time: 1 },

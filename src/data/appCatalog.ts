@@ -92,7 +92,7 @@ export const appCatalog = [
   {
     slug: "streetwear", name: "Vortex Atelier", category: "Loja virtual",
     path: "/templates/streetwear",
-    description: "Explore as peças e monte uma sacola.",
+    description: "Escolha as peças, monte a sacola e mande o pedido no WhatsApp.",
   },
   {
     slug: "imobiliaria", name: "Pátio Imóveis", category: "Imobiliárias", path: "/templates/imobiliaria",
