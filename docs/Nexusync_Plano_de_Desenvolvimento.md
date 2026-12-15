@@ -135,11 +135,11 @@ Eventos de conversão da Meta só saem das páginas da agência; demos contam ap
 
 ## 7. Publicação
 
-- **Push na `main` publica.** O GitHub Actions roda lint, tipos, `test-quote-validation` e build; depois a VPS executa `scripts/deploy-nexusync.sh`.
+- **Push na `main` não publica.** O GitHub Actions não é mais usado (desde 14/12/2026). A publicação na VPS é feita à parte, com `scripts/deploy-nexusync.sh`, que pega o que está na `main` do GitHub: o push vem antes. Lint, tipos, `test-quote-validation` e build não rodam mais sozinhos; rode as conferências abaixo antes de publicar.
 - O build roda em `/srv/apps/nexusync-build`, fora da pasta no ar; se falhar, o site atual não é tocado. O serviço é o `nexusync` (systemd).
 - Mudou o script de deploy? Instale na VPS com o comando que está no começo dele.
 - `Dockerfile` e `docker-compose.yml` continuam no repositório, mas o deploy não usa.
-- **Desfazer:** `git revert` do commit e push, só com a sua autorização.
+- **Desfazer:** `git revert` do commit, push e nova publicação na VPS, só com a sua autorização.
 
 **Conferências:**
 

@@ -1,11 +1,11 @@
 # NexuSync
 
-Site da agência NexuSync (Rafael Shouman): tecnologia para o comércio (catálogo, cardápio, loja virtual, plataforma de gestão), com design, motion, tráfego e apps como complementos. Stack: Next.js 16 (App Router), React 19, Tailwind 4 e CSS Modules, three.js (a Rua Acesa usa three direto), framer-motion nas demos, MongoDB, nodemailer. Deploy automático na VPS via GitHub Actions a cada push na `main` (`scripts/deploy-nexusync.sh`, serviço systemd `nexusync`).
+Site da agência NexuSync (Rafael Shouman): tecnologia para o comércio (catálogo, cardápio, loja virtual, plataforma de gestão), com design, motion, tráfego e apps como complementos. Stack: Next.js 16 (App Router), React 19, Tailwind 4 e CSS Modules, three.js (a Rua Acesa usa three direto), framer-motion nas demos, MongoDB, nodemailer. Publicação na VPS feita à parte: o push na `main` não dispara deploy e o GitHub Actions não é mais usado. O `scripts/deploy-nexusync.sh` publica o que está na `main` do GitHub (serviço systemd `nexusync`).
 
 ## Regras de trabalho (não negociáveis)
 
 - Trabalhe sempre na `main`. Nunca crie branches sem eu pedir.
-- Nunca faça `push` sem minha autorização explícita. Commit local só quando eu pedir. Como o push na `main` dispara deploy em produção, isso vale em dobro.
+- Nunca faça `push` sem minha autorização explícita. Commit local só quando eu pedir.
 - Antes de apagar ou sobrescrever algo, olhe o que está lá.
 
 ## Comunicação
