@@ -7,7 +7,7 @@ export const metadata = nexuSyncMetadata({
   description:
     "Cozinhas completas, armários e balcões pronta entrega em Fazenda Rio Grande e região de Curitiba: fotos, cores e medidas de cada móvel, carrinho e pedido pelo WhatsApp.",
   path: "/lojas/estilofazendense",
-  image: "/images/estilofazendense/Conjunto Novo/WhatsApp Image 2026-12-13 at 12.41.03.jpeg",
+  image: "/images/estilofazendense/produtos/cozinha-2-79-freijo.webp",
   noindex: true,
 });
 

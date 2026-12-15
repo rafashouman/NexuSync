@@ -79,7 +79,8 @@ export const storeWhatsApp = (message: string) => `https://wa.me/${STORE.whatsap
 
 const IMG = "/images/estilofazendense";
 const ad = (n: number, color?: string): Photo => ({ src: `${IMG}/Conjunto ${n}.jpeg`, ...(color ? { color } : {}) });
-const novo = (file: string, color: string): Photo => ({ src: `${IMG}/Conjunto Novo/WhatsApp Image 2026-12-13 at ${file}.jpeg`, color });
+/** Foto limpa do produto, sem texto de anúncio (de /limpas, convertida para WebP quadrado). As artes ficam só onde ainda não há foto limpa. */
+const limpa = (name: string): Photo => ({ src: `${IMG}/produtos/${name}.webp` });
 
 const BRANCO = { name: "Branco", hex: "#F3F1EC" };
 const FREIJO = { name: "Freijó", hex: "#A8714A" };
@@ -95,11 +96,11 @@ export const PRODUCTS: Product[] = [
     category: "cozinhas",
     price: 1541,
     width: 2.79,
-    photos: [ad(15), novo("12.41.03", "Freijó"), novo("12.41.04 (1)", "Freijó"), novo("12.41.03 (1)", "Freijó"), novo("12.41.04", "Freijó")],
+    photos: [limpa("cozinha-2-79-freijo"), limpa("cozinha-3-19-freijo")],
     colors: [FREIJO],
     badge: "Chegou na loja",
     description:
-      "Cozinha completa em quatro módulos com frentes em freijó: torre quente para forno e micro-ondas, armário aéreo, caixa de pia de 1,20 m com cuba de marmorite preta e balcão para cooktop. As fotos sem texto são do conjunto montado na loja.",
+      "Cozinha completa em quatro módulos com frentes em freijó: torre quente para forno e micro-ondas, armário aéreo, caixa de pia de 1,20 m com cuba de marmorite preta e balcão para cooktop. A segunda foto é o mesmo freijó montado na loja.",
     highlights: ["Pronta entrega", "Cuba de marmorite preta", "Torre quente com 2 repartições", "Entrega grátis em Fazenda Rio Grande"],
     modules: [
       { name: "Torre quente", size: [198, 79, 52], note: "2 repartições, para forno e micro-ondas" },
@@ -115,7 +116,7 @@ export const PRODUCTS: Product[] = [
     category: "cozinhas",
     price: 1541,
     width: 2.79,
-    photos: [ad(13), novo("12.41.04 (2)", "Branco"), novo("12.41.05", "Branco")],
+    photos: [limpa("conjunto-top-branco"), limpa("conjunto-top-branco-loja")],
     colors: [BRANCO],
     badge: "Completo",
     description:
@@ -135,7 +136,7 @@ export const PRODUCTS: Product[] = [
     category: "cozinhas",
     price: 1772,
     width: 2.79,
-    photos: [ad(1)],
+    photos: [limpa("conjunto-2-79-branco")],
     colors: [BRANCO],
     description:
       "Conjunto de 2,79 m todo branco com tampo preto: armário aéreo de cinco portas, balcão com três gavetas, balcão para cooktop e torre quente com nichos para forno e micro-ondas.",
@@ -149,7 +150,7 @@ export const PRODUCTS: Product[] = [
     category: "cozinhas",
     price: 1999,
     width: 3.19,
-    photos: [ad(6)],
+    photos: [limpa("cozinha-3-19-branca")],
     colors: [BRANCO],
     badge: "Mais espaço",
     description:
@@ -164,7 +165,7 @@ export const PRODUCTS: Product[] = [
     category: "cozinhas",
     price: 2153,
     width: 3.19,
-    photos: [ad(5)],
+    photos: [limpa("cozinha-3-19-freijo")],
     colors: [FREIJO],
     description:
       "Cozinha de 3,19 m com todas as portas em freijó, o tom de madeira que aquece o ambiente. Armários aéreos em toda a extensão e torre com nichos.",
@@ -178,7 +179,7 @@ export const PRODUCTS: Product[] = [
     category: "cozinhas",
     price: 1999,
     width: null,
-    photos: [ad(2)],
+    photos: [limpa("conjunto-cooktop-4-bocas")],
     colors: [GRAFITE],
     badge: "Com fogão",
     description:
@@ -193,7 +194,7 @@ export const PRODUCTS: Product[] = [
     category: "cozinhas",
     price: 1640,
     width: 2.4,
-    photos: [ad(3)],
+    photos: [limpa("cozinha-2-40-grafite")],
     colors: [GRAFITE_BRANCO],
     description:
       "Conjunto de 2,40 m com portas grafite e caixa branca: armários aéreos, balcões com gavetas e torre com nichos. Boa escolha para quem tem parede mais curta.",
@@ -207,7 +208,7 @@ export const PRODUCTS: Product[] = [
     category: "cozinhas",
     price: 1999,
     width: 3.19,
-    photos: [ad(4)],
+    photos: [limpa("conjunto-3-19-grafite")],
     colors: [GRAFITE_BRANCO],
     badge: "Muito espaço",
     description:
@@ -222,7 +223,7 @@ export const PRODUCTS: Product[] = [
     category: "cozinhas",
     price: 1999,
     width: 3.19,
-    photos: [ad(7)],
+    photos: [limpa("cozinha-3-19-grafite-e-branco")],
     colors: [GRAFITE_BRANCO],
     description:
       "Conjunto de 3,19 m com portas grafite, caixa e torre brancas e tampo preto. Armários de duas e quatro portas, gaveteiro de três gavetas e torre com nichos para forno e micro-ondas.",
@@ -236,7 +237,7 @@ export const PRODUCTS: Product[] = [
     category: "cozinhas",
     price: 1999,
     width: 3.19,
-    photos: [ad(11)],
+    photos: [limpa("cozinha-3-19-branca")],
     colors: [BRANCO],
     badge: "Oferta",
     description:
@@ -251,10 +252,10 @@ export const PRODUCTS: Product[] = [
     category: "cozinhas",
     price: 1541,
     width: null,
-    photos: [ad(8)],
+    photos: [limpa("conjunto-preto-e-branco")],
     colors: [{ name: "Preto com branco", hex: "#26272B" }],
     description:
-      "Conjunto completo com torre, armário aéreo e balcões com gavetas, portas pretas e caixa branca. A foto menor mostra o conjunto aberto, com as prateleiras por dentro.",
+      "Conjunto completo com torre, armário aéreo e balcões com gavetas, portas pretas e caixa branca.",
     highlights: ["Pronta entrega", "Conjunto completo", "Gaveteiro com 3 gavetas"],
     modules: [],
   },
@@ -265,7 +266,7 @@ export const PRODUCTS: Product[] = [
     category: "cozinhas",
     price: 1541,
     width: null,
-    photos: [ad(12)],
+    photos: [limpa("conjunto-completo-cinza")],
     colors: [{ name: "Cinza com branco", hex: "#5B6068" }],
     description:
       "Conjunto completo com portas cinza e caixa branca: torre com nichos, armário aéreo de três portas, dois balcões e gaveteiro de três gavetas, com tampo preto.",
@@ -279,7 +280,7 @@ export const PRODUCTS: Product[] = [
     category: "cozinhas",
     price: null,
     width: null,
-    photos: [ad(14)],
+    photos: [limpa("tampo-reto-preto"), limpa("tampo-reto-preto-2")],
     colors: [BRANCO, { name: "Freijó com off white", hex: "#A8714A" }, GRAFITE],
     description:
       "Conjunto de tampo reto com torre para forno e micro-ondas e três gavetas espaçosas com corrediças. Vem em branco, freijó com off white ou grafite; a loja confirma preço e disponibilidade de cada cor.",
