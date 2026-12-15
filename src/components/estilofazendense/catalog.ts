@@ -86,6 +86,7 @@ const BRANCO = { name: "Branco", hex: "#F3F1EC" };
 const FREIJO = { name: "Freijó", hex: "#A8714A" };
 const GRAFITE = { name: "Grafite", hex: "#3A3D42" };
 const GRAFITE_BRANCO = { name: "Grafite com branco", hex: "#3A3D42" };
+const OLMO = { name: "Olmo", hex: "#D6D0C6" };
 
 /** Um produto por arte da loja (Conjunto 1 a 15). Algumas artes mostram o mesmo móvel em outro ambiente; a loja oculta no painel o que quiser juntar. */
 export const PRODUCTS: Product[] = [
@@ -286,6 +287,69 @@ export const PRODUCTS: Product[] = [
       "Conjunto de tampo reto com torre para forno e micro-ondas e três gavetas espaçosas com corrediças. Vem em branco, freijó com off white ou grafite; a loja confirma preço e disponibilidade de cada cor.",
     highlights: ["Torre para forno e micro-ondas", "3 gavetas com corrediças", "Três cores"],
     modules: [],
+  },
+  {
+    slug: "conjunto-olmo-4-pecas-2-79",
+    name: "Conjunto olmo 4 peças 2,79 m",
+    tagline: "Aéreo de três portas, torre com nichos e gaveteiro",
+    category: "cozinhas",
+    price: 1695,
+    width: 2.79,
+    photos: [limpa("conjunto-olmo-4-pecas"), limpa("conjunto-olmo-4-pecas-aberto"), limpa("conjunto-olmo-4-pecas-loja")],
+    colors: [OLMO],
+    badge: "Chegou na loja",
+    description:
+      "Conjunto de quatro peças com 2,79 m e frentes em olmo, a madeira clara que deixa a cozinha leve: armário aéreo de três portas, torre com nichos e balcões com gaveteiro de três gavetas, tudo com tampo preto. A última foto é o conjunto montado na loja.",
+    highlights: ["Pronta entrega", "2,79 m de comprimento", "Gaveteiro com 3 gavetas", "Tampo preto"],
+    modules: [],
+  },
+  {
+    slug: "conjunto-5-pecas-2-79-freijo",
+    name: "Conjunto 5 peças 2,79 m freijó",
+    tagline: "Torre para micro-ondas, dois aéreos e gaveteiro",
+    category: "cozinhas",
+    price: 1772,
+    width: 2.79,
+    photos: [limpa("conjunto-5-pecas-freijo"), limpa("conjunto-5-pecas-freijo-aberto"), limpa("conjunto-5-pecas-freijo-loja")],
+    colors: [FREIJO],
+    description:
+      "Conjunto de cinco peças com 2,79 m, portas em freijó e caixa branca: dois armários aéreos, torre com nicho para o micro-ondas e balcões com gaveteiro de três gavetas e tampo preto. Funcional, organizado e bonito. A última foto é o conjunto montado na loja.",
+    highlights: ["Pronta entrega", "5 peças", "Nicho para micro-ondas", "Gaveteiro com 3 gavetas"],
+    modules: [],
+  },
+  {
+    slug: "cozinha-olmo-2-m-com-cuba",
+    name: "Cozinha olmo 2 m com cuba",
+    tagline: "Suporte para micro-ondas no aéreo e gaveteiro",
+    category: "cozinhas",
+    price: 1350,
+    width: 2,
+    photos: [limpa("cozinha-olmo-2-cuba")],
+    colors: [OLMO],
+    badge: "Cabe em 2 m",
+    description:
+      "Cozinha de 2 m com frentes em olmo: armário aéreo de três portas com nicho aberto para o micro-ondas, balcão com cuba, gaveteiro de três gavetas e tampo preto. Ideal para quem tem parede curta e quer a cozinha completa.",
+    highlights: ["Pronta entrega", "Com cuba", "Suporte para micro-ondas", "Gaveteiro com 3 gavetas"],
+    modules: [],
+  },
+  {
+    slug: "balcao-de-mantimentos-1-20-olmo",
+    name: "Balcão de mantimentos 1,20 m olmo",
+    tagline: "1,20 m × 50 cm, três portas e tampo preto",
+    category: "armarios",
+    price: 399,
+    width: 1.2,
+    photos: [
+      limpa("balcao-mantimentos-1-20-olmo"),
+      limpa("balcao-mantimentos-1-20-olmo-aberto"),
+      limpa("balcao-mantimentos-1-20-olmo-detalhe"),
+    ],
+    colors: [OLMO],
+    badge: "Oferta",
+    description:
+      "Balcão de 1,20 m por 50 cm com três portas em olmo, caixa branca e tampo preto. Por dentro, prateleiras para mantimentos, panelas e louça, e por cima uma bancada a mais para trabalhar.",
+    highlights: ["Pronta entrega", "3 portas", "Prateleiras internas", "Tampo preto"],
+    modules: [{ name: "Balcão", note: "1,20 m de largura × 50 cm" }],
   },
   {
     slug: "balcao-de-mantimentos-1-60",
